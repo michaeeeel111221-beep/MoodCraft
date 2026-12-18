@@ -1,0 +1,1649 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0E1A">
+<title>MOODCRAFT</title>
+<meta name="claude:search" content="MOODCRAFT is a dark-themed mobile app for Minecraft skins and mood-based music. Upload a 64x64 skin, view it in 3D, paint it with a pixel editor, pose the character, save screenshots, and export the PNG. Mood Finder suggests music genres from three questions. Similar to a skin editor plus a mood playlist app.">
+<style>
+:root{--bg:#0A0E1A;--surface:#121832;--raise:#1A2145;--line:#252D58;--text:#E8EAF6;--muted:#8D93B8;
+--violet:#8B5CF6;--blue:#3B82F6;--grad:linear-gradient(135deg,var(--violet),var(--blue));
+--r:18px;--font:"Segoe UI",Roboto,system-ui,sans-serif}
+:root[data-theme=light]{--bg:#F4F5FC;--surface:#FFFFFF;--raise:#ECEEFA;--line:#D9DCF0;--text:#141833;--muted:#5E6491}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font:400 15px/1.45 var(--font)}
+#view{height:100%;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 96px)}
+h1{font-size:26px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:17px;font-weight:650;margin:26px 0 12px}
+p.sub,.muted{color:var(--muted)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.row{display:flex;gap:12px}.row>*{flex:1}
+.shortcut{display:flex;flex-direction:column;gap:18px;text-align:left;padding:16px;border-radius:var(--r);min-height:112px;color:#fff;justify-content:space-between}
+.shortcut.mc{background:linear-gradient(150deg,#5B3FD0,#2F6AE0)}
+.shortcut.mo{background:linear-gradient(150deg,#2F6AE0,#7A4CEB)}
+.shortcut b{font-size:17px}.shortcut span{font-size:13px;opacity:.85}
+.shortcut svg{width:26px;height:26px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.mark{display:grid;grid-template-columns:repeat(5,8px);grid-template-rows:repeat(5,8px);gap:1px;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.mark i{border-radius:1.5px;background:transparent}.mark i.v{background:var(--violet)}.mark i.b{background:var(--blue)}
+.brand b{font-size:19px;letter-spacing:.14em}.brand small{display:block;color:var(--muted);font-size:12px;letter-spacing:0}
+.hscroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.thumb{flex:0 0 104px;text-align:left}.thumb canvas,.thumb .ph{width:104px;height:104px;border-radius:14px;background:var(--raise);image-rendering:pixelated;display:block}
+.thumb span{display:block;margin-top:6px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r);font-size:14px}
+.empty button{display:block;margin:10px auto 0;color:var(--blue);font-weight:600}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.quick button{display:flex;align-items:center;gap:10px;padding:14px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.quick svg,.list svg{width:20px;height:20px;color:var(--violet);flex:none}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:12px;align-items:center;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.item div{flex:1}.item b{display:block}.item small{color:var(--muted)}
+.tag{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--raise);color:var(--muted);white-space:nowrap}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{flex:1;padding:8px;border-radius:9px;color:var(--muted)}.seg button.on{background:var(--grad);color:#fff}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border:0}.set .seg{min-width:150px}
+.btn{padding:11px 16px;border-radius:12px;background:var(--raise);border:1px solid var(--line);font-weight:600}
+.btn.danger{color:#F87171}
+.ver{margin-top:28px;text-align:center;font-size:12px;color:var(--muted)}
+#nav{position:fixed;left:0;right:0;bottom:0;display:flex;padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);background:var(--surface);border-top:1px solid var(--line)}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11px;color:var(--muted);border-radius:12px}
+#nav button svg{width:23px;height:23px}
+#nav button.on{color:var(--text)}#nav button.on svg{color:var(--violet)}
+#nav button.on::after{content:"";width:18px;height:3px;border-radius:2px;background:var(--grad);margin-top:1px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 88px);transform:translate(-50%,12px);background:var(--raise);border:1px solid var(--line);padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;max-width:86%}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.stage{height:52vh;min-height:300px;border-radius:var(--r);overflow:hidden;background:#141A3A;border:1px solid var(--line)}
+.sw{display:flex;gap:8px}.sw button{width:28px;height:28px;border-radius:50%;border:2px solid var(--line)}.sw button.on{border-color:var(--violet);box-shadow:0 0 0 2px var(--surface) inset}
+input[type=range]{accent-color:var(--violet);width:150px}
+.item.sel{border-color:var(--violet)}
+.face{width:40px;height:40px;border-radius:8px;image-rendering:pixelated;flex:none;background:var(--raise)}
+.btn.sm{padding:6px 10px;font-size:13px}.btn.primary{background:var(--grad);color:#fff;border:0}
+.item input{width:100%;background:var(--raise);color:var(--text);border:1px solid var(--violet);border-radius:8px;padding:6px 8px;font:inherit}
+#view3d .seg{min-width:0}.set .seg button{padding:8px 10px}
+.back{color:var(--muted);margin-bottom:10px;padding:4px 0}
+.bar{height:4px;background:var(--raise);border-radius:2px;margin:8px 0 22px}.bar i{display:block;height:100%;background:var(--grad);border-radius:2px;transition:width .2s}
+.opt{text-align:left;width:100%;font-size:16px;font-weight:600;padding:16px}.opt:active{border-color:var(--violet)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{padding:8px 14px;border-radius:99px;background:var(--surface);border:1px solid var(--line)}
+.chip.main{background:var(--grad);color:#fff;border:0}.vibe{font-size:32px;line-height:1.15}
+[hidden]{display:none!important}
+.stage.small{height:34vh;min-height:230px}
+.chip.on{background:var(--grad);color:#fff;border-color:transparent}
+.edwrap{overflow:auto;max-height:70vh;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.ed{display:block;image-rendering:pixelated;background:conic-gradient(#2A3157 25%,#1A2145 0 50%,#2A3157 0 75%,#1A2145 0) 0 0/16px 16px}
+.set .sw button{width:26px;height:26px}.set input[type=color]{width:38px;height:30px;border:0;background:none;padding:0}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(5,8,18,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.modal img{max-width:100%;max-height:62vh;border-radius:12px}.modal .row{width:100%;max-width:340px}.modal a{text-align:center;text-decoration:none;color:var(--text)}
+.mini{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 70px);z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;background:var(--raise);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.mini .t{flex:1;min-width:0}.mini b,.mini small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini small{color:var(--muted);font-size:12px}
+.mini button{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--muted)}.mini button svg{width:19px;height:19px}
+.mini .pp{background:var(--grad);color:#fff}.mini button.on{color:var(--violet)}
+.mini .sk{flex:1 0 100%;width:100%}
+body.hasmini #view{padding-bottom:calc(env(safe-area-inset-bottom) + 176px)}
+select{font:inherit;font-size:13px;color:var(--text);background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:48%}
+input[type=text],input[type=url],input[type=password]{width:100%;font:inherit;color:var(--text);background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+input[type=text]:focus-visible,input[type=url]:focus-visible,input[type=password]:focus-visible,select:focus-visible{outline:2px solid var(--blue)}
+.item.col{flex-wrap:wrap}.item.col .ctl{flex:1 0 100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.item.playing b{color:var(--violet)}
+button.item{width:100%;text-align:left}
+.cover{height:44px;width:44px;border-radius:10px;object-fit:cover;flex:none;background:var(--raise)}
+.item a.btn{text-decoration:none;color:var(--text);flex:0 0 auto}
+.tut{display:grid;gap:14px}
+.shot{width:100%;max-width:240px;display:block;margin:0 auto;border-radius:22px;border:1px solid var(--line)}
+.steps{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.steps li{display:flex;gap:10px;align-items:flex-start}
+.steps i{flex:none;width:22px;height:22px;border-radius:50%;background:#F59E0B;color:#1a1200;font:700 12px/22px var(--font);text-align:center;font-style:normal}
+details{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface)}
+summary{cursor:pointer;font-weight:600}details p{margin-top:8px;color:var(--muted)}
+.toc{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 0 14px}.toc::-webkit-scrollbar{display:none}.toc .chip{flex:none}
+.banner{display:block;width:100%;text-align:left;margin-top:16px;background:var(--grad);color:#fff;border-radius:var(--r);padding:14px 16px}
+.banner b{display:block}.banner span{font-size:13px;opacity:.9}
+code{font-size:12px;word-break:break-all;color:var(--violet)}
+label.muted{display:block;font-size:13px;margin:10px 0 4px}
+.btn:disabled{opacity:.45}
+
+
+</style>
+</head>
+<body>
+<main id="view" tabindex="-1"></main>
+<nav id="nav" aria-label="Navigasi utama"></nav>
+<div id="mini" class="mini" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="three.min.js"></script>
+<script>
+// IndexedDB wrapper. Stores: skins, playlists, history, settings
+const NAME = 'moodcraft', VER = 2, STORES = ['skins', 'tracks', 'playlists', 'history', 'settings'];
+let dbp;
+function open() {
+  return dbp ||= new Promise((res, rej) => {
+    const r = indexedDB.open(NAME, VER);
+    r.onupgradeneeded = () => STORES.forEach(s => r.result.objectStoreNames.contains(s) || r.result.createObjectStore(s, { keyPath: 'id' }));
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function tx(store, mode, fn) {
+  const db = await open();
+  return new Promise((res, rej) => {
+    const t = db.transaction(store, mode), out = fn(t.objectStore(store));
+    t.oncomplete = () => res(out.result);
+    t.onerror = () => rej(t.error);
+  });
+}
+const db = {
+  put: (s, v) => tx(s, 'readwrite', o => o.put(v)),
+  get: (s, id) => tx(s, 'readonly', o => o.get(id)),
+  all: (s) => tx(s, 'readonly', o => o.getAll()),
+  del: (s, id) => tx(s, 'readwrite', o => o.delete(id)),
+  clear: (s) => tx(s, 'readwrite', o => o.clear()),
+};
+async function getSetting(k, d) { const r = await db.get('settings', k); return r ? r.value : d; }
+const setSetting = (k, value) => db.put('settings', { id: k, value });
+
+const p = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = {
+  home: p('<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'),
+  cube: p('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>'),
+  music: p('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'),
+  lib: p('<rect x="4" y="4" width="5" height="16" rx="1"/><rect x="11" y="4" width="5" height="16" rx="1"/><path d="M18 6l2.5 13"/>'),
+  gear: p('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'),
+  upload: p('<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>'),
+  brush: p('<path d="M4 20c3 0 4-1 4-3a3 3 0 0 1 3-3l8-8-3-3-8 8a3 3 0 0 1-3 3c-2 0-3 1-3 6z"/>'),
+  pose: p('<circle cx="12" cy="5" r="2"/><path d="M12 8v6M6 10l6-2 6 2M9 21l3-7 3 7"/>'),
+  cam: p('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+  heart: p('<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/>'),
+  dice: p('<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/>'),
+  prev: p('<path d="M6 5v14M19 5l-9 7 9 7z"/>'),
+  next: p('<path d="M18 5v14M5 5l9 7-9 7z"/>'),
+  play: p('<path d="M7 4l13 8-13 8z" fill="currentColor"/>'),
+  pause: p('<rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor"/>'),
+  shuf: p('<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>'),
+  rep: p('<path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3"/>'),
+  x: p('<path d="M6 6l12 12M18 6L6 18"/>'),
+  book: p('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>'),
+  folder: p('<path d="M3 7a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>'),
+};
+
+// Model karakter Minecraft dengan UV mapping layout skin 64x64.
+// Karakter menghadap +Z. Anggota badan "right" ada di sisi -X (kiri layar dari depan).
+const FACES = (x, y, z) => ({
+  front:  [[-x, y, z], [x, y, z], [x, -y, z], [-x, -y, z]],
+  back:   [[x, y, -z], [-x, y, -z], [-x, -y, -z], [x, -y, -z]],
+  right:  [[-x, y, -z], [-x, y, z], [-x, -y, z], [-x, -y, -z]],
+  left:   [[x, y, z], [x, y, -z], [x, -y, -z], [x, -y, z]],
+  top:    [[-x, y, -z], [x, y, -z], [x, y, z], [-x, y, z]],
+  bottom: [[-x, -y, z], [x, -y, z], [x, -y, -z], [-x, -y, -z]],
+}); // tiap wajah: TL, TR, BR, BL dilihat dari luar
+
+function boxGeo(w, h, d, u, v, grow = 0) {
+  const f = FACES((w + grow * 2) / 2, (h + grow * 2) / 2, (d + grow * 2) / 2);
+  const rect = {
+    front: [u + d, v + d, w, h], back: [u + 2 * d + w, v + d, w, h],
+    right: [u, v + d, d, h], left: [u + d + w, v + d, d, h],
+    top: [u + d, v, w, d], bottom: [u + d + w, v, w, d],
+  };
+  const pos = [], uv = [], idx = [];
+  for (const k in f) {
+    const [x, y, rw, rh] = rect[k], n = pos.length / 3;
+    f[k].forEach(p => pos.push(...p));
+    [[x, y], [x + rw, y], [x + rw, y + rh], [x, y + rh]].forEach(([a, b]) => uv.push(a / 64, 1 - b / 64));
+    idx.push(n, n + 3, n + 2, n, n + 2, n + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
+function buildModel(tex, slim) {
+  const aw = slim ? 3 : 4, root = new THREE.Group(), parts = {}, overlays = [];
+  const base = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.01 });
+  const over = new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.01 });
+  const mk = (g, w, h, d, b, o, oy) => {
+    const m = new THREE.Mesh(boxGeo(w, h, d, b[0], b[1]), base), l = new THREE.Mesh(boxGeo(w, h, d, o[0], o[1], 0.5), over);
+    m.position.y = l.position.y = oy; g.add(m, l); overlays.push(l);
+  };
+  const grp = (parent, name, x, y) => { const g = new THREE.Group(); g.position.set(x, y, 0); parent.add(g); return parts[name] = g; };
+  // Hierarki: body (pivot pinggul) membawa kepala dan lengan; kaki menempel di root.
+  const torso = grp(root, 'body', 0, 12); mk(torso, 8, 12, 4, [16, 16], [16, 32], 6);
+  mk(grp(torso, 'head', 0, 12), 8, 8, 8, [0, 0], [32, 0], 4);
+  mk(grp(torso, 'rightArm', -(4 + aw / 2), 12), aw, 12, 4, [40, 16], [40, 32], -6);
+  mk(grp(torso, 'leftArm', 4 + aw / 2, 12), aw, 12, 4, [32, 48], [48, 48], -6);
+  mk(grp(root, 'rightLeg', -2, 12), 4, 12, 4, [0, 16], [0, 32], -6);
+  mk(grp(root, 'leftLeg', 2, 12), 4, 12, 4, [16, 48], [0, 48], -6);
+  root.position.y = -16;
+  return { root, parts, overlays };
+}
+
+// Area UV per bagian tubuh untuk editor: w, h, d, uv dasar, uv layer luar
+const PARTDEF = { head: [8, 8, 8, 0, 0, 32, 0], body: [8, 12, 4, 16, 16, 16, 32], rightArm: [4, 12, 4, 40, 16, 40, 32], leftArm: [4, 12, 4, 32, 48, 48, 48], rightLeg: [4, 12, 4, 0, 16, 0, 32], leftLeg: [4, 12, 4, 16, 48, 0, 48] };
+const faceRects = (w, h, d, u, v) => [[u + d, v, w, d], [u + d + w, v, w, d], [u, v + d, d, h], [u + d, v + d, w, h], [u + d + w, v + d, d, h], [u + 2 * d + w, v + d, w, h]];
+function partRects(name, layer, slim) {
+  const [w, h, d, u, v, ou, ov] = PARTDEF[name], W = slim && name.endsWith('Arm') ? 3 : w;
+  return layer === 'outer' ? faceRects(W, h, d, ou, ov) : faceRects(W, h, d, u, v);
+}
+
+// Skin model Alex: kolom lengan kanan paling belakang (x 54-55, y 20-31) transparan.
+function detectSlim(img) {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
+  const d = x.getImageData(54, 20, 2, 12).data;
+  for (let i = 3; i < d.length; i += 4) if (d[i] !== 0) return false;
+  return true;
+}
+
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const VIEWS = { front: [0, 1.5], back: [Math.PI, 1.5], left: [Math.PI / 2, 1.5], right: [-Math.PI / 2, 1.5] };
+
+// Animasi pose. Setiap animasi mengembalikan sudut tambahan (derajat) per waktu t (detik).
+const ANIMS = [
+  ['none', 'Diam', null],
+  ['idle', 'Napas', t => ({ bodyLean: 1.5 * Math.sin(t * 2), headNod: 3 * Math.sin(t * 1.4), lArmSide: 4 + 2 * Math.sin(t * 2), rArmSide: 4 + 2 * Math.sin(t * 2) })],
+  ['walk', 'Jalan', t => { const s = Math.sin(t * 5); return { lArmSwing: 35 * s, rArmSwing: -35 * s, lLegSwing: -35 * s, rLegSwing: 35 * s, lift: Math.abs(Math.cos(t * 5)) * 0.6, bodyTurn: 4 * s }; }],
+  ['run', 'Lari', t => { const s = Math.sin(t * 9); return { lArmSwing: 65 * s, rArmSwing: -65 * s, lLegSwing: -60 * s, rLegSwing: 60 * s, lift: Math.abs(Math.cos(t * 9)) * 2.5, bodyLean: 14, bodyTurn: 6 * s }; }],
+  ['wave', 'Melambai', t => ({ rArmSide: 130 + 25 * Math.sin(t * 7), headTurn: -8, bodyTurn: -5 })],
+  ['dance', 'Menari', t => { const s = Math.sin(t * 4); return { lArmSide: 100 + 50 * s, rArmSide: 100 - 50 * s, bodyTurn: 15 * Math.sin(t * 2), headTurn: 15 * Math.sin(t * 2 + 1), lLegSwing: 20 * s, rLegSwing: -20 * s, lift: Math.abs(s) * 3 }; }],
+  ['jump', 'Lompat', t => { const u = Math.abs(Math.sin(t * 3)); return { lift: 12 * u, lArmSide: 120 * u, rArmSide: 120 * u, lLegSwing: 35 * u, rLegSwing: 35 * u, bodyLean: -5 * u }; }],
+  ['punch', 'Tinju', t => { const s = Math.sin(t * 8); return { lArmSwing: 75 + 45 * s, rArmSwing: 75 - 45 * s, bodyTurn: 15 * Math.sin(t * 4), lLegSwing: 20, rLegSwing: -20, bodyLean: 8 }; }],
+  ['kick', 'Tendang', t => { const k = Math.max(0, Math.sin(t * 4)); return { rLegSwing: 80 * k, lArmSwing: -40 * k, rArmSwing: 40 * k, bodyLean: -10 * k }; }],
+  ['sit', 'Duduk', t => ({ lLegSwing: 90, rLegSwing: 90, lift: -10, lArmSwing: 20, rArmSwing: 20, headNod: 4 * Math.sin(t * 1.2) })],
+];
+const ANIM = Object.fromEntries(ANIMS.map(a => [a[0], a[2]]));
+
+class SkinViewer {
+  constructor(box) {
+    this.box = box; this.az = 0.5; this.pol = 1.4; this.dist = 80; this.overlay = true; this.dirty = true;
+    this.anim = null; this.speed = 1; this.clock = 0; this.spin = false; this.paused = false; this.last = performance.now();
+    const r = this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    r.outputEncoding = THREE.sRGBEncoding; r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.setClearColor(0, 0);
+    const el = r.domElement; el.style.cssText = 'width:100%;height:100%;display:block;touch-action:none';
+    box.appendChild(el);
+    this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(35, 1, 1, 500);
+    this.amb = new THREE.AmbientLight(0xffffff, 0.7); this.sun = new THREE.DirectionalLight(0xffffff, 0.6);
+    this.sun.position.set(20, 40, 30); this.scene.add(this.amb, this.sun);
+
+    const pts = new Map(); let pinch = 0;
+    el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; });
+    el.addEventListener('pointermove', e => {
+      const p = pts.get(e.pointerId); if (!p) return;
+      if (pts.size === 1) { this.az -= (e.clientX - p[0]) * 0.01; this.pol = clamp(this.pol - (e.clientY - p[1]) * 0.01, 0.15, 3); }
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2) {
+        const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (pinch) this.dist = clamp(this.dist * pinch / d, 35, 160);
+        pinch = d;
+      }
+      this.dirty = true;
+    });
+    const up = e => { pts.delete(e.pointerId); pinch = 0; };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.addEventListener('wheel', e => { e.preventDefault(); this.dist = clamp(this.dist * (1 + e.deltaY * 0.001), 35, 160); this.dirty = true; }, { passive: false });
+
+    this.ro = new ResizeObserver(() => {
+      const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+      r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.dirty = true;
+    });
+    this.ro.observe(box);
+    const loop = now => {
+      this.raf = requestAnimationFrame(loop); now = now || performance.now();
+      const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
+      if (!this.paused) { this.clock += dt * this.speed; if (this.spin) { this.az += dt * 0.9 * this.speed; this.dirty = true; } if (this.anim) this.applyPose(); }
+      if (this.dirty) { this.dirty = false; this.draw(); }
+    };
+    loop();
+  }
+  draw() {
+    const { az, pol, dist } = this;
+    this.cam.position.set(dist * Math.sin(pol) * Math.sin(az), dist * Math.cos(pol), dist * Math.sin(pol) * Math.cos(az));
+    this.cam.lookAt(0, 0, 0); this.r.render(this.scene, this.cam);
+  }
+  setSkin(canvas, slim) {
+    if (this.model) { this.scene.remove(this.model.root); this.model.root.traverse(o => o.geometry && o.geometry.dispose()); }
+    if (this.tex) this.tex.dispose();
+    const t = this.tex = new THREE.CanvasTexture(canvas);
+    t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.encoding = THREE.sRGBEncoding;
+    this.model = buildModel(t, slim); this.scene.add(this.model.root); this.applyPose(); this.setOverlay(this.overlay);
+  }
+  setOverlay(on) { this.overlay = on; if (this.model) this.model.overlays.forEach(o => o.visible = on); this.dirty = true; }
+  setBackground(hex) { this.box.style.background = hex; }
+  setLight(v) { this.amb.intensity = 0.25 + v * 0.75; this.sun.intensity = v * 0.9; this.dirty = true; }
+  setView(name) { [this.az, this.pol] = VIEWS[name]; this.dirty = true; }
+  setPose(P) { this.pose = P; this.applyPose(); }
+  applyPose() {
+    const m = this.model; if (!m) return;
+    const P = this.pose || {}, A = this.anim && ANIM[this.anim] ? ANIM[this.anim](this.clock) : {};
+    const r = x => (x || 0) * Math.PI / 180, g = k => (P[k] || 0) + (A[k] || 0), p = m.parts;
+    p.head.rotation.set(r(g('headNod')), r(g('headTurn')), 0);
+    p.body.rotation.set(r(g('bodyLean')), r(g('bodyTurn')), 0);
+    p.leftArm.rotation.set(-r(g('lArmSwing')), 0, r(g('lArmSide')));
+    p.rightArm.rotation.set(-r(g('rArmSwing')), 0, -r(g('rArmSide')));
+    p.leftLeg.rotation.set(-r(g('lLegSwing')), 0, 0); p.rightLeg.rotation.set(-r(g('rLegSwing')), 0, 0);
+    m.root.position.y = -16 + g('lift'); this.dirty = true;
+  }
+  setAnim(n) { this.anim = n && n !== 'none' ? n : null; this.clock = 0; this.applyPose(); }
+  setSpeed(v) { this.speed = v; }
+  setSpin(on) { this.spin = on; this.dirty = true; }
+  setPaused(on) { this.paused = on; }
+  // Render ulang beresolusi tinggi untuk screenshot. bg null = transparan.
+  capture(w, h, bg) {
+    const r = this.r, old = r.getSize(new THREE.Vector2()), pr = r.getPixelRatio();
+    r.setPixelRatio(1); r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.draw();
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    if (bg) { x.fillStyle = bg; x.fillRect(0, 0, w, h); }
+    x.drawImage(r.domElement, 0, 0);
+    r.setPixelRatio(pr); r.setSize(old.x, old.y, false); this.cam.aspect = old.x / old.y; this.cam.updateProjectionMatrix(); this.dirty = true;
+    return c;
+  }
+  dispose() {
+    cancelAnimationFrame(this.raf); this.ro.disconnect();
+    if (this.tex) this.tex.dispose();
+    this.r.dispose(); this.r.forceContextLoss(); this.r.domElement.remove();
+  }
+}
+
+// Editor skin 2D dengan live preview 3D. ctx: { cv, viewer, toast, slim(), persist(copy), exportSkin() }
+function mountEditor(panel, ctx) {
+  const { cv, viewer } = ctx, g = cv.getContext('2d', { willReadFrequently: true });
+  let tool = 'brush', size = 1, color = '#8b5cf6', Z = 5, grid = true, part = 'all', layer = 'base', preset = null;
+  let drawing = false, changed = false, snap = null, last = null, pend = false;
+  const mask = new Uint8Array(4096), undo = [], redo = [], recent = [], ZS = [4, 5, 6, 8, 10, 12];
+  const maskCv = document.createElement('canvas'); maskCv.width = maskCv.height = 64;
+  const chip = (a, l) => `<button class="chip" data-a="${a}">${l}</button>`;
+  panel.innerHTML = `
+  <div class="card" style="margin-top:12px"><b>Area</b>
+    <div class="chips" style="margin:8px 0">${[['all', 'Semua'], ['head', 'Kepala'], ['body', 'Badan'], ['rightArm', 'Lengan kanan'], ['leftArm', 'Lengan kiri'], ['rightLeg', 'Kaki kanan'], ['leftLeg', 'Kaki kiri']].map(([v, l]) => chip('part:' + v, l)).join('')}</div>
+    <div class="chips">${chip('layer:base', 'Dasar')}${chip('layer:outer', 'Layer luar')}${chip('preset:hair', 'Rambut')}${chip('preset:outfit', 'Baju')}</div></div>
+  <div class="card" style="margin-top:12px">
+    <div class="chips">${[['brush', 'Kuas'], ['erase', 'Penghapus'], ['fill', 'Isi'], ['pick', 'Pipet'], ['pan', 'Geser']].map(([v, l]) => chip('tool:' + v, l)).join('')}</div>
+    <div class="set"><span>Ukuran kuas</span><div class="chips">${[1, 2, 3].map(n => chip('size:' + n, n + 'px')).join('')}</div></div>
+    <div class="set"><span>Warna</span><div class="sw" id="rc"></div><input type="color" id="col" value="${color}" aria-label="Pilih warna"></div></div>
+  <div class="edwrap" style="margin-top:12px"><canvas id="ed" class="ed"></canvas></div>
+  <div class="chips" style="margin-top:12px">${chip('undo', 'Undo')}${chip('redo', 'Redo')}${chip('zout', 'Zoom −')}${chip('zin', 'Zoom +')}${chip('grid', 'Grid')}</div>
+  <div class="card" style="margin-top:12px"><b>Warna dan bayangan</b><p class="muted" style="margin:4px 0 10px">Berlaku untuk area terpilih. Detail terang-gelap tetap terjaga.</p>
+    <div class="chips">${chip('recolor', 'Pakai warna terpilih')}${chip('light', 'Terangkan')}${chip('dark', 'Gelapkan')}</div></div>
+  <div class="card" style="margin-top:12px"><p id="st" class="muted" style="margin-bottom:10px">Tersimpan</p>
+    <div class="chips">${chip('save', 'Simpan')}${chip('copy', 'Simpan salinan')}${chip('export', 'Export PNG 64x64')}</div></div>`;
+  const ed = panel.querySelector('#ed'), E = ed.getContext('2d'), st = panel.querySelector('#st');
+
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const hex = (r, gg, b) => '#' + [r, gg, b].map(v => v.toString(16).padStart(2, '0')).join('');
+  const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+  const dirty = on => { st.textContent = on ? 'Belum disimpan' : 'Tersimpan'; };
+
+  function draw() {
+    E.clearRect(0, 0, ed.width, ed.height); E.imageSmoothingEnabled = false;
+    E.drawImage(cv, 0, 0, 64 * Z, 64 * Z); E.drawImage(maskCv, 0, 0, 64 * Z, 64 * Z);
+    if (grid) { E.strokeStyle = 'rgba(255,255,255,.14)'; E.lineWidth = 1; E.beginPath(); for (let i = 0; i <= 64; i++) { const p = i * Z + 0.5; E.moveTo(p, 0); E.lineTo(p, 64 * Z); E.moveTo(0, p); E.lineTo(64 * Z, p); } E.stroke(); }
+  }
+  function refresh() {
+    if (pend) return; pend = true;
+    requestAnimationFrame(() => { pend = false; draw(); if (viewer.tex) viewer.tex.needsUpdate = true; viewer.dirty = true; });
+  }
+  function resize() { ed.width = ed.height = 64 * Z; ed.style.width = ed.style.height = 64 * Z + 'px'; draw(); }
+
+  function buildMask() {
+    mask.fill(0);
+    const add = r => { for (let y = r[1]; y < r[1] + r[3]; y++) for (let x = r[0]; x < r[0] + r[2]; x++) mask[y * 64 + x] = 1; };
+    if (preset === 'hair') [[8, 0, 8, 8], [24, 8, 8, 8], [0, 8, 8, 5], [16, 8, 8, 5], [8, 8, 8, 2], ...faceRects(8, 8, 8, 32, 0)].forEach(add);
+    else if (preset === 'outfit') ['body', 'rightLeg', 'leftLeg'].forEach(p => ['base', 'outer'].forEach(l => partRects(p, l, ctx.slim()).forEach(add)));
+    else if (part === 'all') mask.fill(1);
+    else partRects(part, layer, ctx.slim()).forEach(add);
+    const m = maskCv.getContext('2d'); m.clearRect(0, 0, 64, 64);
+    if (part !== 'all' || preset) { m.fillStyle = 'rgba(139,92,246,.35)'; for (let i = 0; i < 4096; i++) if (mask[i]) m.fillRect(i % 64, i >> 6, 1, 1); }
+    draw();
+  }
+
+  function dot(x, y) {
+    const o = -((size - 1) >> 1);
+    for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+      const X = x + o + i, Y = y + o + j; if (X < 0 || Y < 0 || X > 63 || Y > 63 || !mask[Y * 64 + X]) continue;
+      g.clearRect(X, Y, 1, 1); if (tool === 'brush') { g.fillStyle = color; g.fillRect(X, Y, 1, 1); } changed = true;
+    }
+  }
+  function line(x0, y0, x1, y1) {
+    const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
+    for (;;) { dot(x0, y0); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+  }
+  function fill(x, y) {
+    if (!mask[y * 64 + x]) return;
+    const img = g.getImageData(0, 0, 64, 64), d = img.data, t = (y * 64 + x) * 4, tc = [d[t], d[t + 1], d[t + 2], d[t + 3]], nc = [...rgb(color), 255];
+    if (tc.every((v, i) => v === nc[i])) return;
+    const s = [y * 64 + x];
+    while (s.length) {
+      const p = s.pop(), o = p * 4;
+      if (!mask[p] || d[o] !== tc[0] || d[o + 1] !== tc[1] || d[o + 2] !== tc[2] || d[o + 3] !== tc[3]) continue;
+      d[o] = nc[0]; d[o + 1] = nc[1]; d[o + 2] = nc[2]; d[o + 3] = 255; changed = true;
+      const cx = p % 64; if (cx > 0) s.push(p - 1); if (cx < 63) s.push(p + 1); if (p >= 64) s.push(p - 64); if (p < 4032) s.push(p + 64);
+    }
+    g.putImageData(img, 0, 0);
+  }
+  function end() {
+    if (changed) { undo.push(snap); if (undo.length > 50) undo.shift(); redo.length = 0; dirty(true); }
+    refresh();
+  }
+  function act(fn) { snap = g.getImageData(0, 0, 64, 64); changed = false; fn(); end(); }
+  function pixels(fn) {
+    const img = g.getImageData(0, 0, 64, 64), d = img.data; fn(d); g.putImageData(img, 0, 0); changed = true;
+  }
+  const lum = (d, o) => 0.299 * d[o] + 0.587 * d[o + 1] + 0.114 * d[o + 2];
+  function recolor() {
+    act(() => pixels(d => {
+      let sum = 0, n = 0; for (let p = 0; p < 4096; p++) if (mask[p] && d[p * 4 + 3]) { sum += lum(d, p * 4); n++; }
+      if (!n) { changed = false; return ctx.toast('Tidak ada piksel berwarna di area ini'); }
+      const avg = sum / n || 1, [r, gg, b] = rgb(color);
+      for (let p = 0; p < 4096; p++) if (mask[p] && d[p * 4 + 3]) { const o = p * 4, k = Math.max(0.3, Math.min(1.7, lum(d, o) / avg)); d[o] = clamp(r * k); d[o + 1] = clamp(gg * k); d[o + 2] = clamp(b * k); }
+    }));
+  }
+  function shade(f) {
+    act(() => pixels(d => { for (let p = 0; p < 4096; p++) if (mask[p] && d[p * 4 + 3]) for (let c = 0; c < 3; c++) d[p * 4 + c] = clamp(d[p * 4 + c] * f); }));
+  }
+  function setColor(h) { color = h; panel.querySelector('#col').value = h; const i = recent.indexOf(h); if (i >= 0) recent.splice(i, 1); recent.unshift(h); recent.length = Math.min(recent.length, 8); drawRecent(); }
+  function drawRecent() {
+    const rc = panel.querySelector('#rc'); rc.innerHTML = '';
+    recent.forEach(h => { const b = document.createElement('button'); b.style.background = h; b.setAttribute('aria-label', h); b.onclick = () => { color = h; panel.querySelector('#col').value = h; }; rc.append(b); });
+  }
+  function swap(from, to) { if (!from.length) return; to.push(g.getImageData(0, 0, 64, 64)); g.putImageData(from.pop(), 0, 0); dirty(true); refresh(); }
+
+  const px = e => { const r = ed.getBoundingClientRect(); return [Math.min(63, Math.max(0, Math.floor((e.clientX - r.left) / r.width * 64))), Math.min(63, Math.max(0, Math.floor((e.clientY - r.top) / r.height * 64)))]; };
+  ed.onpointerdown = e => {
+    if (tool === 'pan') return;
+    e.preventDefault(); ed.setPointerCapture(e.pointerId);
+    const [x, y] = px(e); snap = g.getImageData(0, 0, 64, 64); changed = false;
+    if (tool === 'pick') {
+      const d = g.getImageData(x, y, 1, 1).data;
+      if (!d[3]) return ctx.toast('Piksel ini transparan');
+      setColor(hex(d[0], d[1], d[2])); tool = 'brush'; return sync();
+    }
+    if (tool === 'fill') { fill(x, y); return end(); }
+    drawing = true; last = [x, y]; dot(x, y); refresh();
+  };
+  ed.onpointermove = e => { if (!drawing) return; const [x, y] = px(e); line(last[0], last[1], x, y); last = [x, y]; refresh(); };
+  ed.onpointerup = ed.onpointercancel = () => { if (drawing) { drawing = false; end(); } };
+  panel.querySelector('#col').oninput = e => { color = e.target.value; };
+  panel.querySelector('#col').onchange = e => setColor(e.target.value);
+
+  const isOn = a => { const [k, v] = a.split(':'); return k === 'part' ? !preset && part === v : k === 'layer' ? layer === v : k === 'preset' ? preset === v : k === 'tool' ? tool === v : k === 'size' ? size === +v : k === 'grid' ? grid : false; };
+  function sync() { panel.querySelectorAll('[data-a]').forEach(b => b.classList.toggle('on', isOn(b.dataset.a))); ed.style.touchAction = tool === 'pan' ? 'auto' : 'none'; }
+  panel.addEventListener('click', async e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const [k, v] = b.dataset.a.split(':');
+    if (k === 'part') { part = v; preset = null; buildMask(); }
+    else if (k === 'layer') { layer = v; if (preset) preset = null; buildMask(); }
+    else if (k === 'preset') { preset = preset === v ? null : v; buildMask(); }
+    else if (k === 'tool') tool = v;
+    else if (k === 'size') size = +v;
+    else if (k === 'grid') { grid = !grid; draw(); }
+    else if (k === 'undo') swap(undo, redo);
+    else if (k === 'redo') swap(redo, undo);
+    else if (k === 'zin' || k === 'zout') { Z = ZS[Math.max(0, Math.min(ZS.length - 1, ZS.indexOf(Z) + (k === 'zin' ? 1 : -1)))]; resize(); }
+    else if (k === 'recolor') recolor();
+    else if (k === 'light') shade(1.12);
+    else if (k === 'dark') shade(0.88);
+    else if (k === 'save' || k === 'copy') { try { await ctx.persist(k === 'copy'); dirty(false); } catch (err) { console.error(err); ctx.toast('Gagal menyimpan'); } }
+    else if (k === 'export') ctx.exportSkin();
+    sync();
+  });
+  buildMask(); resize(); sync();
+}
+
+// Pose Studio. Sudut dalam derajat; "ayun" positif = ke depan, "samping" positif = menjauhi badan.
+const PRESETS = {
+  Standing: {},
+  Walking: { lArmSwing: 30, rArmSwing: -30, lLegSwing: -30, rLegSwing: 30 },
+  Running: { lArmSwing: 60, rArmSwing: -60, lLegSwing: -55, rLegSwing: 55, bodyLean: 15 },
+  Sitting: { lLegSwing: 90, rLegSwing: 90, lArmSwing: 20, rArmSwing: 20, lift: -10 },
+  Dancing: { lArmSide: 150, rArmSide: 40, headTurn: 20, bodyTurn: 15, lLegSwing: 20, rLegSwing: -10 },
+  Waving: { rArmSide: 150, headTurn: -10 },
+  Jumping: { lArmSide: 120, rArmSide: 120, lLegSwing: 35, rLegSwing: 35, lift: 6 },
+  Fighting: { lArmSwing: 80, rArmSwing: 90, lArmSide: 10, bodyTurn: 20, bodyLean: 8, lLegSwing: 20, rLegSwing: -20, headTurn: -15 },
+};
+const SLIDERS = [
+  ['Kepala', 'headNod', 'Angguk', -45, 45], ['Kepala', 'headTurn', 'Tengok', -80, 80],
+  ['Badan', 'bodyTurn', 'Putar', -45, 45], ['Badan', 'bodyLean', 'Condong', -30, 45],
+  ['Tangan', 'lArmSwing', 'Kiri ayun', -180, 180], ['Tangan', 'lArmSide', 'Kiri samping', -30, 180],
+  ['Tangan', 'rArmSwing', 'Kanan ayun', -180, 180], ['Tangan', 'rArmSide', 'Kanan samping', -30, 180],
+  ['Kaki', 'lLegSwing', 'Kiri ayun', -90, 90], ['Kaki', 'rLegSwing', 'Kanan ayun', -90, 90],
+  ['Posisi', 'lift', 'Naik / turun', -12, 12],
+];
+function mountPose(panel, ctx) {
+  const P = ctx.pose, V = ctx.viewer, groups = [...new Set(SLIDERS.map(s => s[0]))];
+  let saved = [], curAnim = V.anim || 'none', paused = false, spin = false;
+  panel.innerHTML = `
+  <div class="card" style="margin-top:12px"><b>Animasi</b><p class="muted" style="margin:4px 0 10px">Pilih gerakan dan karakter langsung bergerak. Slider pose di bawah tetap bisa dipakai bersamaan.</p>
+    <div class="chips">${ANIMS.map(a => `<button class="chip" data-an="${a[0]}">${a[1]}</button>`).join('')}</div>
+    <div class="set"><span>Kecepatan</span><input type="range" id="spd" min="30" max="250" value="100" aria-label="Kecepatan animasi"></div>
+    <div class="chips"><button class="chip" id="pz">Jeda</button><button class="chip" id="sp">Putar otomatis</button></div></div>
+  <div class="card" style="margin-top:12px"><b>Pose siap pakai</b>
+    <div class="chips" style="margin-top:8px">${Object.keys(PRESETS).map(n => `<button class="chip" data-p="${n}">${n}</button>`).join('')}</div></div>
+  <div class="card" style="margin-top:12px">${groups.map(gr => `<b>${gr}</b>${SLIDERS.filter(s => s[0] === gr).map(s => `<div class="set"><span>${s[2]}</span><input type="range" data-k="${s[1]}" min="${s[3]}" max="${s[4]}" value="${P[s[1]] || 0}" aria-label="${gr} ${s[2]}"></div>`).join('')}`).join('')}
+    <div class="chips" style="margin-top:12px"><button class="chip" id="rp">Reset Pose</button></div></div>
+  <div class="card" style="margin-top:12px"><b>Pose saya</b><p class="muted" style="margin:4px 0 10px">Simpan pose dan animasi yang sedang aktif.</p>
+    <div class="row"><input type="text" id="pn" maxlength="24" placeholder="Nama pose" aria-label="Nama pose"><button class="btn primary" id="ps" style="flex:0 0 auto">Simpan</button></div>
+    <div class="list" id="pl" style="margin-top:12px"></div></div>`;
+  const pz = panel.querySelector('#pz');
+  const clear = o => Object.keys(o).forEach(k => delete o[k]);
+  const syncAn = () => panel.querySelectorAll('[data-an]').forEach(b => b.classList.toggle('on', b.dataset.an === curAnim));
+  const sync = name => {
+    panel.querySelectorAll('[data-k]').forEach(i => i.value = P[i.dataset.k] || 0);
+    panel.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === name));
+    V.setPose(P);
+  };
+  const setPaused = v => { paused = v; V.setPaused(v); pz.textContent = v ? 'Lanjut' : 'Jeda'; pz.classList.toggle('on', v); };
+  const stopAnim = () => { curAnim = 'none'; V.setAnim('none'); syncAn(); };
+  const drawSaved = () => {
+    const l = panel.querySelector('#pl'); l.innerHTML = '';
+    if (!saved.length) { l.innerHTML = '<div class="empty">Belum ada pose tersimpan.</div>'; return; }
+    saved.forEach(s => {
+      const d = document.createElement('div'); d.className = 'item';
+      d.innerHTML = `<div><b></b></div><button class="btn sm" data-use="${s.id}">Pakai</button><button class="btn sm danger" data-del="${s.id}">Hapus</button>`;
+      d.querySelector('b').textContent = s.name; l.append(d);
+    });
+  };
+  getSetting('poses', []).then(v => { saved = Array.isArray(v) ? v : []; drawSaved(); }).catch(() => drawSaved());
+
+  panel.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.an) { curAnim = b.dataset.an; V.setAnim(curAnim); if (curAnim !== 'none' && paused) setPaused(false); syncAn(); }
+    else if (b.dataset.p) { clear(P); Object.assign(P, PRESETS[b.dataset.p]); stopAnim(); sync(b.dataset.p); }
+    else if (b.id === 'rp') { clear(P); stopAnim(); sync('Standing'); }
+    else if (b.id === 'pz') setPaused(!paused);
+    else if (b.id === 'sp') { spin = !spin; V.setSpin(spin); b.classList.toggle('on', spin); }
+    else if (b.id === 'ps') {
+      if (saved.length >= 20) return ctx.toast('Maksimal 20 pose tersimpan');
+      const inp = panel.querySelector('#pn'), name = inp.value.trim() || 'Pose ' + (saved.length + 1);
+      saved.push({ id: crypto.randomUUID(), name: name.slice(0, 24), pose: { ...P }, anim: curAnim });
+      inp.value = ''; try { await setSetting('poses', saved); ctx.toast('Pose disimpan'); } catch { ctx.toast('Gagal menyimpan pose'); } drawSaved();
+    }
+    else if (b.dataset.use) {
+      const s = saved.find(x => x.id === b.dataset.use); if (!s) return;
+      clear(P); Object.assign(P, s.pose); curAnim = s.anim || 'none'; V.setAnim(curAnim); syncAn(); sync(null);
+    }
+    else if (b.dataset.del) { saved = saved.filter(x => x.id !== b.dataset.del); try { await setSetting('poses', saved); } catch {} drawSaved(); }
+  });
+  panel.addEventListener('input', e => {
+    if (e.target.id === 'spd') return V.setSpeed(e.target.value / 100);
+    const k = e.target.dataset.k; if (!k) return;
+    P[k] = +e.target.value; panel.querySelectorAll('[data-p]').forEach(x => x.classList.remove('on')); V.setPose(P);
+  });
+  syncAn(); V.setPose(P);
+}
+
+// Data kategori mood, pertanyaan Mood Finder, dan mesin rekomendasi.
+// e = tingkat energi 1-5, t = tempo 1 (slow) - 3 (fast)
+const CATS = {
+  happy:     { name: 'Happy', e: 4, t: 2, vibe: 'Bright & Cheerful', genres: ['Feel-good Pop', 'Indie Pop', 'Funk', 'Dance Pop'], why: 'Upbeat melodies and major keys lift a good mood even higher.' },
+  sad:       { name: 'Sad', e: 1, t: 1, vibe: 'Soft & Reflective', genres: ['Piano', 'Acoustic Ballads', 'Sad Indie', 'Lo-fi'], why: 'Slow, gentle music gives you room to feel things without rushing past them.' },
+  chill:     { name: 'Chill', e: 2, t: 1, vibe: 'Calm & Relaxed', genres: ['Chill Pop', 'Acoustic', 'Soft Music', 'Ambient'], why: 'Low-tempo, warm sounds ease tension and work well in the background.' },
+  energetic: { name: 'Energetic', e: 5, t: 3, vibe: 'Charged & Moving', genres: ['EDM', 'Pop Rock', 'Hip-Hop', 'Dance'], why: 'Strong beats and a fast tempo keep your energy moving.' },
+  romantic:  { name: 'Romantic', e: 2, t: 1, vibe: 'Warm & Romantic', genres: ['R&B', 'Soft Pop', 'Jazz Ballads', 'Acoustic Love Songs'], why: 'Smooth vocals and slow grooves suit a tender mood.' },
+  lonely:    { name: 'Lonely', e: 1, t: 1, vibe: 'Quiet & Introspective', genres: ['Indie Folk', 'Ambient Piano', 'Slowcore', 'Lo-fi'], why: 'Sparse, intimate tracks keep you company without being loud.' },
+  focus:     { name: 'Focus', e: 2, t: 2, vibe: 'Clear & Focused', genres: ['Lo-fi Beats', 'Instrumental', 'Classical', 'Electronic Ambient'], why: 'Steady music without lyrics helps you concentrate.' },
+  gaming:    { name: 'Gaming', e: 4, t: 3, vibe: 'Game Ready', genres: ['Synthwave', 'Drum & Bass', 'Epic Orchestral', 'Chiptune'], why: 'Driving rhythm and cinematic sound build intensity for play.' },
+  night:     { name: 'Night Vibes', e: 2, t: 1, vibe: 'Late-Night Calm', genres: ['Dream Pop', 'Downtempo', 'Night Lo-fi', 'Slow Synthwave'], why: 'Hazy, slow tracks suit the quiet hours.' },
+};
+
+const QUESTIONS = [
+  { id: 'feeling', text: 'How are you feeling right now?', options: [['energy', 'Full of Energy'], ['happy', 'Happy'], ['normal', 'Normal'], ['tired', 'Tired'], ['exhausted', 'Exhausted'], ['unknown', "I Don't Know"]] },
+  { id: 'want', text: 'What kind of music do you want?', options: [['relaxing', 'Something relaxing'], ['emotional', 'Something emotional'], ['energetic', 'Something energetic'], ['romantic', 'Something romantic'], ['gaming', 'Something for gaming'], ['surprise', 'Surprise Me']] },
+  { id: 'tempo', text: 'Choose your preferred tempo.', options: [['slow', 'Slow'], ['medium', 'Medium'], ['fast', 'Fast'], ['any', "Doesn't Matter"]] },
+];
+
+function recommend(a = {}, surprise = false) {
+  surprise = surprise || a.want === 'surprise';
+  const E = { energy: 5, happy: 4, normal: 3, tired: 2, exhausted: 1 }, T = { slow: 1, medium: 2, fast: 3 };
+  const W = {
+    relaxing: { chill: 4, night: 3, focus: 2, lonely: 1 }, emotional: { sad: 4, lonely: 3, romantic: 2 },
+    energetic: { energetic: 4, happy: 3, gaming: 2 }, romantic: { romantic: 5, night: 2, chill: 1 }, gaming: { gaming: 5, energetic: 2, focus: 1 },
+  };
+  const ranked = Object.keys(CATS).map(k => {
+    const c = CATS[k]; let s = Math.random() * (surprise ? 3 : 0.5);
+    if (E[a.feeling]) s += 3 - Math.abs(c.e - E[a.feeling]);
+    if (!surprise && W[a.want]) s += W[a.want][k] || 0;
+    if (T[a.tempo]) s += 2 - Math.abs(c.t - T[a.tempo]);
+    return [k, s];
+  }).sort((x, y) => y[1] - x[1]).map(x => x[0]);
+
+  const F = { energy: "you're full of energy", happy: "you're feeling happy", normal: "you're feeling okay", tired: "you're tired", exhausted: "you're exhausted" };
+  const Wd = { relaxing: 'you want something relaxing', emotional: 'you want something emotional', energetic: 'you want something energetic', romantic: 'you want something romantic', gaming: 'you want music for gaming' };
+  const Td = { slow: 'you prefer a slow tempo', medium: 'you prefer a medium tempo', fast: 'you prefer a fast tempo' };
+  const parts = [F[a.feeling], !surprise && Wd[a.want], Td[a.tempo]].filter(Boolean);
+  const lead = surprise ? 'Surprise pick' + (parts.length ? ', guided by the fact that ' + parts.join(' and ') : ', chosen at random') : parts.length ? 'Because ' + parts.join(' and ') : 'Picked for you';
+  const c = CATS[ranked[0]];
+  return { cat: ranked[0], others: ranked.slice(1, 3), reason: `${lead}. ${c.why}` };
+}
+
+const home = (() => {
+
+// 5x5 pixel face, v = violet, b = blue
+const MARK = ['.vvv.', 'vbvbv', 'vvvvv', 'v.v.v', '.bvb.'];
+const markHTML = () => `<div class="mark" aria-hidden="true">${MARK.join('').split('').map(c => `<i class="${c === '.' ? '' : c}"></i>`).join('')}</div>`;
+
+async function render(el) {
+  const lang = await getSetting('lang', 'id');
+  const seen = await getSetting('tutSeen', false);
+  const h = new Date().getHours();
+  const T = lang === 'en'
+    ? { g: h < 11 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening', s: 'What are we making today?' }
+    : { g: h < 11 ? 'Selamat pagi' : h < 18 ? 'Selamat siang' : 'Selamat malam', s: 'Mau bikin apa hari ini?' };
+  const [skins, history] = await Promise.all([db.all('skins'), db.all('history')]);
+  skins.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  history.sort((a, b) => (b.playedAt || 0) - (a.playedAt || 0));
+
+  el.innerHTML = `
+  <div class="brand">${markHTML()}<div><b>MOODCRAFT</b><small>Your Skin. Your Sound. Your World.</small></div></div>
+  <h1>${T.g}</h1><p class="sub">${T.s}</p>${navigator.onLine ? '' : '<p class="tag" style="display:inline-block;margin-top:8px">Offline: Spotify tidak tersedia, fitur lain tetap jalan</p>'}
+  <div class="row" style="margin-top:20px">
+    <button class="shortcut mc" data-go="minecraft">${I.cube}<div><b>Minecraft Tools</b><span>Skin, editor, pose</span></div></button>
+    <button class="shortcut mo" data-go="moodify">${I.music}<div><b>Moodify</b><span>Musik sesuai mood</span></div></button>
+  </div>
+  ${seen ? '' : `<button class="banner" data-go="tutorial"><b>Baru di MOODCRAFT?</b><span>Buka tutorial bergambar, langkah demi langkah.</span></button>`}
+  <h2>Skin terakhir</h2><div id="rs"></div>
+  <h2>Terakhir diputar</h2><div id="rm"></div>
+  <h2>Akses cepat</h2>
+  <div class="quick">
+    <button data-go="minecraft">${I.upload}Upload skin</button>
+    <button data-go="moodify">${I.dice}Cari mood</button>
+    <button data-go="moodify" data-tab="local">${I.music}Musik lokal</button>
+    <button data-go="tutorial">${I.book}Tutorial</button>
+    <button data-go="library">${I.folder}Library</button>
+    <button data-go="settings">${I.gear}Pengaturan</button>
+  </div>
+  <p class="ver">MOODCRAFT v${APP_VERSION}</p>`;
+
+  const rs = el.querySelector('#rs');
+  if (!skins.length) rs.innerHTML = `<div class="empty">Belum ada skin tersimpan.<button data-go="minecraft">Buka Minecraft Tools</button></div>`;
+  else {
+    rs.className = 'hscroll';
+    skins.slice(0, 8).forEach(s => {
+      const b = document.createElement('button'); b.className = 'thumb';
+      const c = document.createElement('canvas'); c.width = c.height = 104; b.append(c);
+      const img = new Image(); img.onload = () => { const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(img, 8, 8, 8, 8, 0, 0, 104, 104); };
+      img.src = URL.createObjectURL(s.blob);
+      b.insertAdjacentHTML('beforeend', `<span></span>`); b.lastChild.textContent = s.name;
+      b.onclick = async () => { await setSetting('activeSkin', s.id); go('minecraft'); }; rs.append(b);
+    });
+  }
+  const rm = el.querySelector('#rm');
+  if (!history.length) rm.innerHTML = `<div class="empty">Belum ada lagu yang diputar.<button data-go="moodify">Buka Moodify</button></div>`;
+  else {
+    rm.className = 'list';
+    history.slice(0, 5).forEach(t => {
+      const d = document.createElement('div'); d.className = 'item';
+      d.innerHTML = `${I.music}<div><b></b><small></small></div>`;
+      d.querySelector('b').textContent = t.title || 'Tanpa judul'; d.querySelector('small').textContent = t.artist || 'Artis tidak diketahui';
+      rm.append(d);
+    });
+  }
+  el.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', async () => { if (b.dataset.tab) await setSetting('moodTab', b.dataset.tab); go(b.dataset.go); }));
+}
+
+return { render };
+})();
+const minecraft = (() => {
+
+const BGS = [['#141A3A', 'Biru malam'], ['#0A0E1A', 'Hitam'], ['#3B2A7A', 'Ungu'], ['#2E7D5B', 'Hijau'], ['#E8EAF6', 'Putih']];
+const seg = (id, o, cur) => `<div class="seg" id="${id}">${o.map(([v, l]) => `<button data-v="${v}" class="${v === cur ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+const loadImg = blob => new Promise((ok, no) => {
+  const u = URL.createObjectURL(blob), i = new Image();
+  i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = () => { URL.revokeObjectURL(u); no(); }; i.src = u;
+});
+const toCanvas = img => { const c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').drawImage(img, 0, 0); return c; };
+const blobOf = c => new Promise(r => c.toBlob(r, 'image/png'));
+const b64 = blob => new Promise(r => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1]); f.readAsDataURL(blob); });
+
+// Simpan PNG: di APK ke Documents/MOODCRAFT (plugin Filesystem), di browser lewat layar simpan gambar.
+async function saveCanvas(c, name) {
+  name = (name.replace(/[^\w\- ]+/g, '').trim() || 'moodcraft') + '.png';
+  const blob = await blobOf(c), C = window.Capacitor, FS = C && ((C.Plugins && C.Plugins.Filesystem) || (C.registerPlugin && C.registerPlugin('Filesystem')));
+  if (FS && C.isNativePlatform && C.isNativePlatform()) {
+    try {
+      const r = await FS.writeFile({ path: name, data: await b64(blob), directory: 'CACHE' });
+      try { await C.registerPlugin('Share').share({ title: name, files: [r.uri] }); } catch (e) { if (!/cancel/i.test(String(e && e.message))) throw e; }
+      return;
+    }
+    catch (e) { console.error(e); }
+  }
+  const url = URL.createObjectURL(blob), m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<img alt="Hasil PNG"><p>Tekan lama gambar, lalu pilih Simpan gambar.</p><div class="row"><a class="btn">Unduh</a><button class="btn primary">Tutup</button></div>`;
+  const img = m.querySelector('img'); img.src = url; if (c.width <= 64) img.style.cssText = 'width:256px;image-rendering:pixelated';
+  const a = m.querySelector('a'); a.href = url; a.download = name;
+  m.querySelector('button').onclick = () => { m.remove(); URL.revokeObjectURL(url); };
+  document.body.append(m);
+}
+
+async function render(el) {
+  if (el._cleanup) el._cleanup();
+  const skins = (await db.all('skins')).sort((a, b) => b.updated - a.updated);
+  const activeId = await getSetting('activeSkin', null);
+  const active = skins.find(s => s.id === activeId) || skins[0];
+  el.innerHTML = `<h1>Minecraft</h1><p class="sub">Upload, lihat, edit, dan atur pose skin kamu.</p>
+  <div style="margin:16px 0"><button class="btn primary" id="up" style="width:100%">Upload skin</button></div>
+  <input type="file" id="file" accept="image/png" hidden>
+  <div id="view3d"></div><h2>Skin saya</h2><div id="mine" class="list"></div>`;
+  el.querySelector('#up').onclick = () => el.querySelector('#file').click();
+  el.querySelector('#file').onchange = e => { upload(e.target.files[0]); e.target.value = ''; };
+
+  async function upload(f) {
+    if (!f) return;
+    if (f.type !== 'image/png' && !/\.png$/i.test(f.name)) return toast('File harus berformat PNG');
+    const img = await loadImg(f).catch(() => null);
+    if (!img) return toast('File gambar tidak bisa dibaca');
+    if (img.width !== 64 || img.height !== 64) return toast(`Ukuran harus 64x64 px. File ini ${img.width}x${img.height}`);
+    const s = { id: crypto.randomUUID(), name: f.name.replace(/\.png$/i, '').slice(0, 30) || 'Skin', model: detectSlim(img) ? 'alex' : 'steve', blob: f, created: Date.now(), updated: Date.now(), edited: false };
+    try { await db.put('skins', s); await setSetting('activeSkin', s.id); toast('Skin disimpan'); render(el); }
+    catch { toast('Gagal menyimpan. Penyimpanan mungkin penuh'); }
+  }
+
+  const stage = el.querySelector('#view3d');
+  if (active) {
+    stage.innerHTML = `<div class="stage" id="stage"></div>`;
+    const box = stage.querySelector('#stage');
+    if (typeof THREE === 'undefined') box.innerHTML = '<div class="empty" style="margin:20px">Three.js belum termuat. Periksa koneksi lalu buka ulang.</div>';
+    else {
+      let viewer;
+      try { viewer = new SkinViewer(box); } catch (e) { console.error(e); box.innerHTML = '<div class="empty" style="margin:20px">Perangkat ini tidak mendukung WebGL.</div>'; }
+      if (viewer) {
+        el._cleanup = () => { viewer.dispose(); el._cleanup = null; };
+        const cv = toCanvas(await loadImg(active.blob)); let bg = BGS[0][0], clear = false;
+        viewer.setBackground(bg); viewer.setLight(0.7); viewer.setSkin(cv, active.model === 'alex');
+        const ctx = {
+          cv, viewer, toast, pose: {}, slim: () => active.model === 'alex',
+          exportSkin: () => saveCanvas(cv, active.name),
+          async persist(copy) {
+            const blob = await blobOf(cv), now = Date.now();
+            if (copy) {
+              const s = { ...active, id: crypto.randomUUID(), name: (active.name + ' edit').slice(0, 30), blob, edited: true, created: now, updated: now };
+              await db.put('skins', s); await setSetting('activeSkin', s.id); toast('Salinan disimpan'); render(el);
+            } else { active.blob = blob; active.edited = true; active.updated = now; await db.put('skins', active); toast('Skin disimpan'); }
+          },
+        };
+        stage.insertAdjacentHTML('beforeend', `${seg('tabs', [['pv', 'Lihat'], ['pe', 'Edit'], ['pp', 'Pose']], 'pv').replace('class="seg"', 'class="seg" style="margin-top:12px"')}
+        <div id="pv"></div><div id="pe" hidden></div><div id="pp" hidden></div>`);
+        stage.querySelector('#pv').innerHTML = `<div class="card" style="margin-top:12px">
+          <div class="set"><span>Model</span>${seg('md', [['steve', 'Steve'], ['alex', 'Alex']], active.model)}</div>
+          <div class="set"><span>Layer luar</span>${seg('ov', [['1', 'On'], ['0', 'Off']], '1')}</div>
+          <div class="set"><span>Kamera</span>${seg('cm', [['front', 'Depan'], ['back', 'Belakang'], ['left', 'Kiri'], ['right', 'Kanan']], '')}</div>
+          <div class="set"><span>Latar</span><div class="sw" id="bg">${BGS.map(([c, n], i) => `<button data-c="${c}" aria-label="${n}" style="background:${c}" class="${i ? '' : 'on'}"></button>`).join('')}</div></div>
+          <div class="set"><span>Cahaya</span><input type="range" id="lt" min="0" max="100" value="70" aria-label="Cahaya"></div>
+          <div class="set"><span>Screenshot</span>${seg('tr', [['0', 'Pakai latar'], ['1', 'Transparan']], '0')}</div>
+          <div class="chips" style="margin-top:12px"><button class="chip main" id="shot">Ambil screenshot</button><button class="chip" id="exp">Export skin 64x64</button></div></div>`;
+        mountEditor(stage.querySelector('#pe'), ctx); mountPose(stage.querySelector('#pp'), ctx);
+
+        const on = (id, fn) => stage.querySelector(id).addEventListener('click', e => {
+          const b = e.target.closest('button'); if (!b) return; fn(b);
+          if (b.closest('.seg')) b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+        });
+        on('#tabs', b => { ['pv', 'pe', 'pp'].forEach(p => stage.querySelector('#' + p).hidden = p !== b.dataset.v); box.classList.toggle('small', b.dataset.v !== 'pv'); });
+        on('#md', async b => { active.model = b.dataset.v; active.updated = Date.now(); await db.put('skins', active); viewer.setSkin(cv, b.dataset.v === 'alex'); });
+        on('#ov', b => viewer.setOverlay(b.dataset.v === '1'));
+        on('#cm', b => viewer.setView(b.dataset.v));
+        on('#tr', b => { clear = b.dataset.v === '1'; });
+        on('#bg', b => { bg = b.dataset.c; viewer.setBackground(bg); b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+        stage.querySelector('#lt').oninput = e => viewer.setLight(e.target.value / 100);
+        stage.querySelector('#shot').onclick = () => { try { saveCanvas(viewer.capture(1080, 1350, clear ? null : bg), active.name + ' render'); } catch (e) { console.error(e); toast('Screenshot gagal'); } };
+        stage.querySelector('#exp').onclick = () => ctx.exportSkin();
+      }
+    }
+  } else stage.innerHTML = `<div class="empty">Belum ada skin. Upload file PNG 64x64 untuk melihatnya dalam 3D.</div>`;
+
+  const mine = el.querySelector('#mine');
+  for (const s of skins) {
+    const d = document.createElement('div'); d.className = 'item' + (active && s.id === active.id ? ' sel' : '');
+    d.innerHTML = `<canvas class="face" width="40" height="40"></canvas><div><b></b><small></small></div><button class="btn sm" data-a="ren">Ganti nama</button><button class="btn sm danger" data-a="del">Hapus</button>`;
+    d.querySelector('b').textContent = s.name; d.querySelector('small').textContent = (s.model === 'alex' ? 'Alex' : 'Steve') + (s.edited ? ' · diedit' : '');
+    loadImg(s.blob).then(i => { const x = d.querySelector('canvas').getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(i, 8, 8, 8, 8, 0, 0, 40, 40); x.drawImage(i, 40, 8, 8, 8, 0, 0, 40, 40); }).catch(() => {});
+    d.onclick = async e => {
+      const a = e.target.dataset.a;
+      if (e.target.tagName === 'INPUT') return;
+      if (a === 'ren') {
+        const b = d.querySelector('b'), inp = document.createElement('input'); inp.value = s.name; inp.maxLength = 30; b.replaceWith(inp); inp.focus(); inp.select();
+        inp.onblur = async () => { const v = inp.value.trim(); if (v && v !== s.name) { s.name = v; s.updated = Date.now(); await db.put('skins', s); } render(el); };
+        inp.onkeydown = k => k.key === 'Enter' && inp.blur();
+      } else if (a === 'del') {
+        if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = 'Yakin?'; setTimeout(() => { if (e.target.isConnected) { delete e.target.dataset.sure; e.target.textContent = 'Hapus'; } }, 3000); return; }
+        await db.del('skins', s.id); if (active && s.id === active.id) await setSetting('activeSkin', null); toast('Skin dihapus'); render(el);
+      } else { await setSetting('activeSkin', s.id); render(el); }
+    };
+    mine.append(d);
+  }
+}
+
+return { render };
+})();
+const isNative = () => { const C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform()); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Pemutar global: tetap jalan saat pindah halaman, kontrol ada di mini-player.
+const player = (() => {
+  const au = new Audio(), bar = document.getElementById('mini'), subs = new Set();
+  let queue = [], idx = -1, url = null, shuffle = false, repeat = 'off', seeking = false;
+  bar.innerHTML = `<button data-c="prev" aria-label="Sebelumnya">${I.prev}</button><button class="pp" data-c="pp" aria-label="Putar"></button><button data-c="next" aria-label="Berikutnya">${I.next}</button>
+    <div class="t"><b class="n"></b><small class="a"></small></div>
+    <button data-c="shuf" aria-label="Acak">${I.shuf}</button><button data-c="rep" aria-label="Ulang">${I.rep}</button><button data-c="x" aria-label="Tutup pemutar">${I.x}</button>
+    <input class="sk" type="range" min="0" max="1000" value="0" aria-label="Posisi lagu">`;
+  const sk = bar.querySelector('.sk'), cur = () => queue[idx];
+  function ui() {
+    const t = cur(); document.body.classList.toggle('hasmini', !!t); bar.hidden = !t;
+    if (t) {
+      bar.querySelector('.n').textContent = t.name; bar.querySelector('.a').textContent = t.artist || 'Artis tidak diketahui';
+      const pp = bar.querySelector('.pp'); pp.innerHTML = au.paused ? I.play : I.pause; pp.setAttribute('aria-label', au.paused ? 'Putar' : 'Jeda');
+      bar.querySelector('[data-c=shuf]').classList.toggle('on', shuffle); bar.querySelector('[data-c=rep]').classList.toggle('on', repeat !== 'off');
+    }
+    subs.forEach(f => f());
+  }
+  async function load(i) {
+    idx = i; const t = cur(); if (!t) return;
+    if (url) URL.revokeObjectURL(url);
+    if (t.blob) { url = URL.createObjectURL(t.blob); au.src = url; } else au.src = t.src; sk.value = 0;
+    try { await au.play(); } catch (e) { console.error(e); }
+    db.put('history', { id: t.id, title: t.name, artist: t.artist, playedAt: Date.now() }).catch(() => {});
+    if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: t.name, artist: t.artist || '' }); } catch {} }
+    ui();
+  }
+  function play(list, i) { if (!list.length) return; queue = list.slice(); load(Math.max(0, i)); }
+  function next(auto) {
+    if (!queue.length) return;
+    if (auto && repeat === 'one') { au.currentTime = 0; au.play().catch(() => {}); return; }
+    let n;
+    if (shuffle && queue.length > 1) { do n = Math.floor(Math.random() * queue.length); while (n === idx); } else n = idx + 1;
+    if (n >= queue.length) { if (repeat === 'all' || !auto) n = 0; else { au.pause(); ui(); return; } }
+    load(n);
+  }
+  function prev() { if (!queue.length) return; if (au.currentTime > 3) au.currentTime = 0; else load((idx - 1 + queue.length) % queue.length); }
+  function toggle() { if (au.paused) au.play().catch(() => {}); else au.pause(); }
+  au.onended = () => next(true); au.onplay = au.onpause = ui;
+  au.ontimeupdate = () => { if (!seeking && au.duration) sk.value = au.currentTime / au.duration * 1000; };
+  au.onerror = () => { if (au.getAttribute('src')) toast('File musik tidak bisa diputar'); };
+  sk.oninput = () => { seeking = true; };
+  sk.onchange = () => { if (au.duration) au.currentTime = sk.value / 1000 * au.duration; seeking = false; };
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const c = b.dataset.c;
+    if (c === 'pp') toggle(); else if (c === 'next') next(false); else if (c === 'prev') prev();
+    else if (c === 'shuf') { shuffle = !shuffle; toast(shuffle ? 'Acak aktif' : 'Acak mati'); ui(); }
+    else if (c === 'rep') { repeat = repeat === 'off' ? 'all' : repeat === 'all' ? 'one' : 'off'; toast(repeat === 'all' ? 'Ulang semua lagu' : repeat === 'one' ? 'Ulang satu lagu' : 'Ulang mati'); ui(); }
+    else if (c === 'x') { au.pause(); au.removeAttribute('src'); au.load(); queue = []; idx = -1; if (url) { URL.revokeObjectURL(url); url = null; } ui(); }
+  });
+  if ('mediaSession' in navigator) {
+    const ms = navigator.mediaSession;
+    try { ms.setActionHandler('play', () => au.play()); ms.setActionHandler('pause', () => au.pause()); ms.setActionHandler('nexttrack', () => next(false)); ms.setActionHandler('previoustrack', prev); } catch {}
+  }
+  return { play, toggle, on: f => { subs.add(f); return () => subs.delete(f); }, get current() { return cur(); } };
+})();
+
+// Spotify: login PKCE (tanpa Client Secret). Pemutaran penuh tidak ada di sini, hasil pencarian dibuka di aplikasi Spotify.
+const spotify = (() => {
+  const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const rand = n => b64u(crypto.getRandomValues(new Uint8Array(n))).slice(0, n);
+  const native = () => { const C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform()); };
+  const netf = async (u, o) => { try { return await fetch(u, o); } catch { throw new Error('Tidak ada koneksi internet'); } };
+  const defUri = () => native() ? 'com.moodcraft.app://callback' : /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+  async function cfg() { return { id: await getSetting('spId', ''), uri: (await getSetting('spUri', '')) || defUri() }; }
+  async function login() {
+    const c = await cfg();
+    if (!c.id) throw new Error('Client ID belum diisi di Pengaturan');
+    if (!c.uri) throw new Error('Redirect URI belum diisi di Pengaturan');
+    if (!window.crypto || !crypto.subtle) throw new Error('Login Spotify butuh koneksi aman (HTTPS)');
+    const v = rand(64), st = rand(16), ch = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
+    await setSetting('spPkce', { v, st, uri: c.uri, at: Date.now() });
+    const q = new URLSearchParams({ client_id: c.id, response_type: 'code', redirect_uri: c.uri, code_challenge_method: 'S256', code_challenge: ch, state: st, scope: 'user-read-private' });
+    const url = 'https://accounts.spotify.com/authorize?' + q;
+    if (native()) { await window.Capacitor.registerPlugin('Browser').open({ url }); } else location.href = url;
+  }
+  async function post(body) {
+    const r = await netf('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error_description || 'Login gagal'); return j;
+  }
+  async function exchange(code, state) {
+    const k = await getSetting('spPkce', null), c = await cfg();
+    if (!k || k.st !== state) throw new Error('Sesi login tidak cocok. Coba hubungkan lagi.');
+    const j = await post({ client_id: c.id, grant_type: 'authorization_code', code, redirect_uri: k.uri, code_verifier: k.v });
+    await setSetting('spTok', { a: j.access_token, r: j.refresh_token, exp: Date.now() + (j.expires_in - 60) * 1000 });
+    await setSetting('spPkce', null);
+  }
+  async function token() {
+    const t = await getSetting('spTok', null); if (!t) return null; if (Date.now() < t.exp) return t.a;
+    const c = await cfg();
+    try {
+      const j = await post({ client_id: c.id, grant_type: 'refresh_token', refresh_token: t.r });
+      await setSetting('spTok', { a: j.access_token, r: j.refresh_token || t.r, exp: Date.now() + (j.expires_in - 60) * 1000 }); return j.access_token;
+    } catch { await setSetting('spTok', null); return null; }
+  }
+  async function api(path) {
+    const a = await token(); if (!a) throw new Error('Belum terhubung ke Spotify');
+    const r = await netf('https://api.spotify.com/v1' + path, { headers: { Authorization: 'Bearer ' + a } });
+    if (r.status === 401) { await setSetting('spTok', null); throw new Error('Sesi habis, hubungkan Spotify lagi'); }
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && j.error.message) || 'Permintaan gagal'); return j;
+  }
+  const logout = () => setSetting('spTok', null);
+  async function handleCallback(search) {
+    const q = new URLSearchParams(search || ''); if (!q.get('code') && !q.get('error')) return null;
+    if (q.get('error')) return { err: 'Login Spotify dibatalkan' };
+    try { await exchange(q.get('code'), q.get('state')); return { ok: true }; } catch (e) { return { err: e.message }; }
+  }
+  return { cfg, login, api, logout, token, handleCallback, defUri };
+})();
+
+const moodify = (() => {
+
+async function moodTab(mb, st, show) {
+  const last = await getSetting('lastMood', null), answers = {};
+  const start = () => {
+    mb.innerHTML = `<div class="card" style="margin-top:12px"><b>Not sure what to play?</b>
+      <p class="muted">Answer 3 quick questions and get a vibe.</p>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="go">Find my mood</button><button class="btn" id="sp">Surprise Me</button></div></div>
+    ${last && CATS[last.cat] ? `<h2>Last vibe</h2><div class="item">${I.dice}<div><b>${CATS[last.cat].vibe}</b><small>${CATS[last.cat].genres.join(', ')}</small></div></div>` : ''}`;
+    mb.querySelector('#go').onclick = () => ask(0);
+    mb.querySelector('#sp').onclick = () => result(recommend({}, true));
+  };
+  const ask = i => {
+    const q = QUESTIONS[i];
+    mb.innerHTML = `<button class="back" id="bk">Back</button>
+    <p class="muted">Question ${i + 1} of ${QUESTIONS.length}</p><div class="bar"><i style="width:${(i + 1) / QUESTIONS.length * 100}%"></i></div>
+    <h1>${q.text}</h1><div class="list" style="margin-top:20px">${q.options.map(([v, l]) => `<button class="item opt" data-v="${v}">${l}</button>`).join('')}</div>`;
+    mb.querySelector('#bk').onclick = () => i ? ask(i - 1) : start();
+    mb.querySelectorAll('.opt').forEach(b => b.onclick = () => { answers[q.id] = b.dataset.v; i + 1 < QUESTIONS.length ? ask(i + 1) : result(recommend(answers)); });
+  };
+  const result = async r => {
+    const c = CATS[r.cat];
+    try { await setSetting('lastMood', { cat: r.cat, at: Date.now() }); } catch (e) { console.error(e); }
+    mb.innerHTML = `<button class="back" id="bk">Back</button><p class="muted">Your vibe</p><h1 class="vibe">${c.vibe}</h1>
+    <h2>Recommended</h2><div class="chips">${c.genres.map((g, i) => `<span class="chip ${i ? '' : 'main'}">${g}</span>`).join('')}</div>
+    <div class="card" style="margin-top:18px"><b>Why this fits</b><p class="muted" style="margin-top:4px">${r.reason}</p></div>
+    <h2>Also fits</h2><div class="chips">${r.others.map(k => `<span class="chip">${CATS[k].name}</span>`).join('')}</div>
+    <div class="row" style="margin-top:22px"><button class="btn primary" id="pl">Putar musik lokal</button><button class="btn" id="ss">Cari di Spotify</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="again">Try again</button><button class="btn" id="sp">Surprise Me</button></div>`;
+    mb.querySelector('#bk').onclick = start;
+    mb.querySelector('#pl').onclick = () => { st.filter = r.cat; show('local'); };
+    mb.querySelector('#ss').onclick = () => { st.q = c.genres[0]; show('sp'); };
+    mb.querySelector('#again').onclick = () => { for (const k in answers) delete answers[k]; ask(0); };
+    mb.querySelector('#sp').onclick = () => result(recommend({}, true));
+  };
+  start();
+}
+
+async function localTab(mb, st, setUnsub) {
+  let tracks = (await db.all('tracks')).sort((a, b) => b.added - a.added);
+  let lists = (await db.all('playlists')).sort((a, b) => a.created - b.created), vis = [];
+  const byId = id => tracks.find(t => t.id === id);
+  const reload = async () => { tracks = (await db.all('tracks')).sort((a, b) => b.added - a.added); lists = (await db.all('playlists')).sort((a, b) => a.created - b.created); };
+  const mark = () => mb.querySelectorAll('.item[data-id]').forEach(d => d.classList.toggle('playing', !!player.current && player.current.id === d.dataset.id));
+  setUnsub(player.on(mark));
+
+  async function addFiles(files) {
+    let ok = 0, bad = 0;
+    for (const f of files) {
+      if (!/^audio\//.test(f.type) && !/\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(f.name)) { bad++; continue; }
+      const base = f.name.replace(/\.[^.]+$/, '').replace(/_+/g, ' ').trim(), m = base.split(' - ');
+      let name = base, artist = ''; if (m.length > 1) { artist = m.shift().trim(); name = m.join(' - ').trim(); }
+      try { await db.put('tracks', { id: crypto.randomUUID(), name: name.slice(0, 60) || 'Tanpa judul', artist: artist.slice(0, 40), blob: f, mood: null, added: Date.now() + ok }); ok++; }
+      catch { toast('Penyimpanan penuh'); break; }
+    }
+    await reload(); paint();
+    toast(ok ? `${ok} lagu ditambahkan` + (bad ? `, ${bad} dilewati` : '') : 'File harus audio (MP3, WAV, dan sejenisnya)');
+  }
+
+  function paint() {
+    vis = tracks.filter(t => (st.filter === 'all' || (st.filter === 'built' ? t.builtin : st.filter === 'none' ? !t.mood : t.mood === st.filter)) && (!st.find || (t.name + ' ' + (t.artist || '')).toLowerCase().includes(st.find)));
+    const filters = [['all', 'Semua'], ...Object.keys(CATS).map(k => [k, CATS[k].name]), ['none', 'Tanpa mood'], ['built', 'Bawaan']];
+    mb.innerHTML = `<div class="card" style="margin-top:12px"><b>Musik dari ponsel</b><p class="muted" style="margin:4px 0 12px">Tambahkan file MP3 atau WAV. Lagu disimpan di aplikasi ini dan tetap bisa diputar tanpa internet.</p>
+      <button class="btn primary" id="add" style="width:100%">Tambah musik</button></div>
+    <input type="file" id="mf" accept="audio/*,.mp3,.wav,.m4a" multiple hidden>
+    ${isNative() ? '<div class="card" style="margin-top:12px"><b>Musik di HP</b><p class="muted" id="scn" style="margin:4px 0 12px">Musik di HP terbaca otomatis, tanpa upload.</p><button class="btn" id="rescan" style="width:100%">Pindai ulang</button><button class="btn" id="diag" style="width:100%;margin-top:8px">Diagnosis</button></div>' : ''}
+    <h2>Lagu saya <span class="tag">${tracks.length}</span></h2>
+    <input type="text" id="fq" maxlength="40" placeholder="Cari judul atau artis" aria-label="Cari lagu" value="${esc(st.find || '')}" style="margin-bottom:10px">
+    <div class="chips">${filters.map(([v, l]) => `<button class="chip ${st.filter === v ? 'on' : ''}" data-f="${v}">${l}</button>`).join('')}</div>
+    <div class="row" style="margin:12px 0"><button class="btn" id="pa" ${vis.length ? '' : 'disabled'}>Putar semua</button><button class="btn" id="px" ${vis.length ? '' : 'disabled'}>Acak</button></div>
+    <div class="list" id="tl"></div>
+    <h2>Playlist <span class="tag">${lists.length}</span></h2>
+    <div class="row"><input type="text" id="pn" maxlength="28" placeholder="Nama playlist baru" aria-label="Nama playlist"><button class="btn primary" id="pc" style="flex:0 0 auto">Buat</button></div>
+    <div class="list" id="pls" style="margin-top:12px"></div>`;
+    const tl = mb.querySelector('#tl');
+    if (!vis.length) tl.innerHTML = `<div class="empty">${tracks.length ? 'Tidak ada lagu di kategori ini.' : 'Belum ada lagu. Tekan Tambah musik.'}</div>`;
+    vis.slice(0, st.limit || 150).forEach(t => {
+      const d = document.createElement('div'); d.className = 'item col' + (player.current && player.current.id === t.id ? ' playing' : ''); d.dataset.id = t.id;
+      d.innerHTML = `<div data-play style="display:flex;gap:12px;align-items:center;flex:1 0 100%;cursor:pointer">${I.music}<div><b></b><small></small></div></div>
+        <div class="ctl"><select data-m aria-label="Mood lagu"><option value="">Mood…</option>${Object.keys(CATS).map(k => `<option value="${k}" ${t.mood === k ? 'selected' : ''}>${CATS[k].name}</option>`).join('')}</select>
+        <select data-pl aria-label="Tambah ke playlist"><option value="">+ Playlist</option>${lists.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select>
+        ${t.builtin || t.device ? '' : '<button class="btn sm danger" data-del>Hapus</button>'}</div>`;
+      d.querySelector('b').textContent = t.name; d.querySelector('small').textContent = (t.artist || 'Artis tidak diketahui') + (t.mood ? ' · ' + CATS[t.mood].name : '') + (t.builtin ? ' · Bawaan' : '') + (t.device ? ' · Di HP' : '');
+      tl.append(d);
+    });
+    if (vis.length > (st.limit || 150)) tl.insertAdjacentHTML('beforeend', '<button class="btn" id="more" style="width:100%">Tampilkan lebih banyak</button>');
+    const pls = mb.querySelector('#pls');
+    if (!lists.length) pls.innerHTML = '<div class="empty">Belum ada playlist.</div>';
+    lists.forEach(l => {
+      const d = document.createElement('div'); d.className = 'item col'; d.dataset.pid = l.id;
+      const items = l.ids.map(byId).filter(Boolean);
+      d.innerHTML = `<div style="flex:1"><b></b><small>${items.length} lagu</small></div><button class="btn sm" data-pp ${items.length ? '' : 'disabled'}>Putar</button><button class="btn sm danger" data-pd>Hapus</button>
+        ${items.length ? `<details style="flex:1 0 100%;border:0;padding:0;background:none"><summary class="muted" style="font-weight:400">Isi playlist</summary>${items.map(t => `<div class="set"><span>${esc(t.name)}</span><button class="btn sm" data-rm="${t.id}">Keluarkan</button></div>`).join('')}</details>` : ''}`;
+      d.querySelector('b').textContent = l.name; pls.append(d);
+    });
+  }
+
+  mb.onclick = async e => {
+    const t = e.target;
+    if (t.closest('select') || t.closest('input')) return;
+    if (t.id === 'add') return mb.querySelector('#mf').click();
+    if (t.id === 'more') { st.limit = (st.limit || 150) + 150; return paint(); }
+    if (t.id === 'rescan') return scanDevice(true);
+    if (t.id === 'diag') return diagnose();
+    if (t.dataset.f) { st.filter = t.dataset.f; return paint(); }
+    if (t.id === 'pa') return player.play(vis, 0);
+    if (t.id === 'px') return player.play([...vis].sort(() => Math.random() - 0.5), 0);
+    if (t.id === 'pc') {
+      const inp = mb.querySelector('#pn'), name = inp.value.trim(); if (!name) return toast('Isi nama playlist dulu');
+      await db.put('playlists', { id: crypto.randomUUID(), name, ids: [], created: Date.now() }); await reload(); paint(); return toast('Playlist dibuat');
+    }
+    const item = t.closest('.item[data-id]'), pl = t.closest('.item[data-pid]');
+    if (item) {
+      const id = item.dataset.id;
+      if (t.dataset.del !== undefined) {
+        if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = 'Yakin?'; setTimeout(() => { if (t.isConnected) { delete t.dataset.sure; t.textContent = 'Hapus'; } }, 3000); return; }
+        await db.del('tracks', id); await db.del('history', id).catch(() => {});
+        for (const l of lists) if (l.ids.includes(id)) { l.ids = l.ids.filter(x => x !== id); await db.put('playlists', l); }
+        await reload(); paint(); return toast('Lagu dihapus');
+      }
+      if (t.closest('[data-play]')) player.play(vis, vis.findIndex(x => x.id === id));
+    } else if (pl) {
+      const l = lists.find(x => x.id === pl.dataset.pid); if (!l) return;
+      if (t.dataset.pp !== undefined) player.play(l.ids.map(byId).filter(Boolean), 0);
+      else if (t.dataset.pd !== undefined) {
+        if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = 'Yakin?'; setTimeout(() => { if (t.isConnected) { delete t.dataset.sure; t.textContent = 'Hapus'; } }, 3000); return; }
+        await db.del('playlists', l.id); await reload(); paint();
+      } else if (t.dataset.rm) { l.ids = l.ids.filter(x => x !== t.dataset.rm); await db.put('playlists', l); await reload(); paint(); }
+    }
+  };
+  mb.onchange = async e => {
+    const t = e.target;
+    if (t.id === 'mf') { await addFiles([...t.files]); t.value = ''; return; }
+    const item = t.closest('.item[data-id]'); if (!item) return;
+    const tr = byId(item.dataset.id); if (!tr) return;
+    if (t.matches('[data-m]')) { tr.mood = t.value || null; await db.put('tracks', tr); paint(); }
+    else if (t.matches('[data-pl]') && t.value) {
+      const l = lists.find(x => x.id === t.value); if (!l) return;
+      if (l.ids.includes(tr.id)) toast('Sudah ada di playlist'); else { l.ids.push(tr.id); await db.put('playlists', l); toast('Ditambahkan ke ' + l.name); }
+      await reload(); paint();
+    }
+  };
+  mb.oninput = e => {
+    if (e.target.id !== 'fq') return;
+    st.find = e.target.value.trim().toLowerCase(); st.limit = 150; paint();
+    const f = mb.querySelector('#fq'); f.focus(); f.setSelectionRange(f.value.length, f.value.length);
+  };
+  // Pindai otomatis musik di HP (hanya di APK Android buatan proyek GitHub)
+  async function scanDevice(manual) {
+    if (!isNative()) return;
+    const note = () => mb.querySelector('#scn');
+    try {
+      if (note()) note().textContent = 'Memindai musik di HP…';
+      const C = window.Capacitor, r = await C.registerPlugin('DeviceMusic').scan();
+      const found = new Map(); (r.tracks || []).forEach(x => found.set('d' + x.id, x));
+      const have = new Map(tracks.filter(t => t.device).map(t => [t.id, t]));
+      const base = Date.now(); let add = 0, del = 0, k = 0;
+      for (const [id, x] of found) {
+        const title = (x.title && x.title !== '<unknown>' ? x.title : String(x.path).split('/').pop().replace(/\.[^.]+$/, '')).slice(0, 60);
+        const artist = x.artist && x.artist !== '<unknown>' ? String(x.artist).slice(0, 40) : '';
+        const src = C.convertFileSrc(x.path), old = have.get(id); k++;
+        if (!old) { await db.put('tracks', { id, name: title, artist, src, path: x.path, mood: null, added: base - k, device: true }); add++; }
+        else if (old.src !== src) { old.src = src; old.path = x.path; await db.put('tracks', old); }
+      }
+      for (const id of have.keys()) if (!found.has(id)) { await db.del('tracks', id); del++; }
+      await reload(); paint();
+      if (note()) note().textContent = `${found.size} lagu ditemukan di HP.`;
+      if (manual || add || del) toast(`${found.size} lagu di HP` + (add ? `, ${add} baru` : '') + (del ? `, ${del} dihapus` : ''));
+    } catch (e) {
+      console.error(e); if (note()) note().textContent = (e && e.message) || 'Gagal membaca musik di HP';
+      if (manual) toast('Gagal membaca musik di HP');
+    }
+  }
+  async function diagnose() {
+    const L = [], C = window.Capacitor || {};
+    L.push('Versi aplikasi: ' + APP_VERSION);
+    L.push('Platform: ' + (C.getPlatform ? C.getPlatform() : '?') + ' | native: ' + isNative());
+    L.push('Plugin DeviceMusic tersedia: ' + (C.isPluginAvailable ? C.isPluginAvailable('DeviceMusic') : '?'));
+    L.push('Alamat halaman: ' + location.origin);
+    L.push('Browser: ' + navigator.userAgent);
+    try {
+      const r = await C.registerPlugin('DeviceMusic').scan(), n = (r.tracks || []).length;
+      L.push('Hasil pindai: berhasil, ' + n + ' lagu');
+      (r.tracks || []).slice(0, 3).forEach(x => L.push(' - ' + x.title + ' | ' + x.path));
+    } catch (e) {
+      let raw = ''; try { raw = JSON.stringify(e, Object.getOwnPropertyNames(e)); } catch {}
+      L.push('Hasil pindai: GAGAL');
+      L.push('Pesan: ' + (e && e.message)); L.push('Kode: ' + (e && e.code)); L.push('Rinci: ' + raw);
+    }
+    const text = L.join('\n'), m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = '<div class="card" style="width:100%;max-width:360px"><b>Diagnosis</b><pre class="dg" style="white-space:pre-wrap;word-break:break-all;font-size:12px;margin:10px 0;max-height:50vh;overflow:auto;user-select:text"></pre><div class="row"><button class="btn cp">Salin</button><button class="btn primary cl">Tutup</button></div></div>';
+    m.querySelector('.dg').textContent = text;
+    m.querySelector('.cl').onclick = () => m.remove();
+    m.querySelector('.cp').onclick = async () => { try { await navigator.clipboard.writeText(text); toast('Disalin'); } catch { toast('Tahan teks lalu pilih Salin'); } };
+    document.body.append(m);
+  }
+  paint();
+  scanDevice(false);
+}
+
+async function spTab(mb, st) {
+  if (!navigator.onLine) { mb.innerHTML = '<div class="card" style="margin-top:12px"><b>Kamu sedang offline</b><p class="muted" style="margin-top:6px">Spotify butuh internet. Semua fitur lain, termasuk musik lokal, tetap jalan tanpa internet.</p></div>'; return; }
+  const c = await spotify.cfg(); let tok = null;
+  try { tok = await spotify.token(); } catch {}
+  if (!c.id) {
+    mb.innerHTML = `<div class="card" style="margin-top:12px"><b>Spotify belum diatur</b><p class="muted" style="margin:6px 0 12px">Isi Client ID Spotify di Pengaturan, bagian Koneksi API. Langkah lengkapnya ada di Tutorial.</p>
+      <div class="row"><button class="btn primary" id="gs">Buka Pengaturan</button><button class="btn" id="gt">Lihat tutorial</button></div></div>`;
+    mb.querySelector('#gs').onclick = () => go('settings'); mb.querySelector('#gt').onclick = () => go('tutorial'); return;
+  }
+  if (!tok) {
+    mb.innerHTML = `<div class="card" style="margin-top:12px"><b>Hubungkan Spotify</b><p class="muted" style="margin:6px 0 12px">Kamu akan diarahkan ke halaman login Spotify, lalu kembali ke aplikasi.</p>
+      <button class="btn primary" id="cn" style="width:100%">Hubungkan Spotify</button>
+      <p class="muted" style="margin-top:12px;font-size:13px">Redirect URI yang dipakai:<br><code id="ru"></code></p></div>`;
+    mb.querySelector('#ru').textContent = c.uri || '(belum diisi)';
+    mb.querySelector('#cn').onclick = () => spotify.login().catch(e => toast(e.message)); return;
+  }
+  const last = await getSetting('lastMood', null);
+  const gens = last && CATS[last.cat] ? CATS[last.cat].genres : ['Lo-fi', 'Chill Pop', 'Feel-good Pop', 'Synthwave'];
+  mb.innerHTML = `<div class="card" style="margin-top:12px"><div class="row" style="align-items:center"><div><b id="me">Terhubung</b><p class="muted" style="font-size:13px">Akun Spotify terhubung</p></div><button class="btn sm" id="dc" style="flex:0 0 auto">Putuskan</button></div></div>
+  <h2>Cari playlist</h2><div class="row"><input type="text" id="q" maxlength="60" placeholder="Genre atau suasana" aria-label="Kata kunci"><button class="btn primary" id="sg" style="flex:0 0 auto">Cari</button></div>
+  <div class="chips" style="margin-top:10px">${gens.map(g => `<button class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+  <div class="list" id="res" style="margin-top:12px"></div>
+  <p class="muted" style="margin-top:14px;font-size:13px">Tombol Buka membuka playlist di aplikasi Spotify. Pemutaran penuh butuh akun Premium dan dilakukan di aplikasi Spotify.</p>`;
+  const q = mb.querySelector('#q'), res = mb.querySelector('#res');
+  spotify.api('/me').then(j => { mb.querySelector('#me').textContent = j.display_name || j.id || 'Terhubung'; }).catch(() => {});
+  const search = async text => {
+    text = text.trim(); if (!text) return toast('Isi kata kunci dulu');
+    res.innerHTML = '<p class="muted">Mencari…</p>';
+    try {
+      const j = await spotify.api('/search?' + new URLSearchParams({ q: text, type: 'playlist', limit: '12' }));
+      const items = ((j.playlists && j.playlists.items) || []).filter(Boolean);
+      if (!items.length) { res.innerHTML = '<div class="empty">Tidak ada hasil.</div>'; return; }
+      res.innerHTML = '';
+      items.forEach(p => {
+        const d = document.createElement('div'); d.className = 'item'; const img = p.images && p.images[0] && p.images[0].url;
+        d.innerHTML = `<img class="cover" alt="" ${img ? `src="${esc(img)}"` : ''}><div><b></b><small></small></div><a class="btn sm" target="_blank" rel="noopener">Buka</a>`;
+        d.querySelector('b').textContent = p.name || 'Playlist'; d.querySelector('small').textContent = (p.owner && p.owner.display_name) || '';
+        const href = p.external_urls && p.external_urls.spotify; if (href) d.querySelector('a').href = href; else d.querySelector('a').remove();
+        res.append(d);
+      });
+    } catch (e) { res.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+  };
+  mb.querySelector('#sg').onclick = () => search(q.value);
+  q.onkeydown = e => { if (e.key === 'Enter') search(q.value); };
+  mb.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { q.value = b.dataset.g; search(q.value); });
+  mb.querySelector('#dc').onclick = async () => { await spotify.logout(); spTab(mb, st); toast('Spotify diputuskan'); };
+  if (st.q) { q.value = st.q; st.q = null; search(q.value); }
+}
+
+async function render(el) {
+  const st = { filter: 'all', q: null }; let unsub = null;
+  el._cleanup = () => { if (unsub) unsub(); unsub = null; el._cleanup = null; };
+  el.innerHTML = `<h1>Moodify</h1><p class="sub">Musik yang cocok dengan perasaanmu.</p>
+  <div class="seg" id="mt" style="margin:14px 0 4px">${[['mood', 'Mood'], ['local', 'Musik lokal'], ['sp', 'Spotify']].map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div><div id="mb"></div>`;
+  const mb = el.querySelector('#mb'), mt = el.querySelector('#mt');
+  const show = async t => {
+    if (unsub) { unsub(); unsub = null; }
+    setSetting('moodTab', t).catch(() => {});
+    mt.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === t));
+    mb.onclick = mb.onchange = mb.oninput = null;
+    try {
+      if (t === 'mood') await moodTab(mb, st, show); else if (t === 'local') await localTab(mb, st, u => { unsub = u; }); else await spTab(mb, st);
+    } catch (e) { console.error(e); mb.innerHTML = '<div class="empty">Bagian ini gagal dimuat.</div>'; }
+  };
+  mt.onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); };
+  let tab = await getSetting('moodTab', 'mood'); if (!['mood', 'local', 'sp'].includes(tab)) tab = 'mood';
+  show(tab);
+}
+
+return { render };
+})();
+const library = (() => {
+async function render(el) {
+  const [skins, lists, hist, tracks] = await Promise.all([db.all('skins'), db.all('playlists'), db.all('history'), db.all('tracks')]);
+  const row = (n, l, route, tab) => `<button class="item" data-go="${route}" ${tab ? `data-tab="${tab}"` : ''}><div><b>${l}</b></div><span class="tag">${n}</span></button>`;
+  el.innerHTML = `<h1>Library</h1><p class="sub">Semua koleksimu di satu tempat.</p>
+  <h2>Minecraft</h2><div class="list">${row(skins.length, 'Skin tersimpan', 'minecraft')}${row(skins.filter(s => s.edited).length, 'Skin yang diedit', 'minecraft')}</div>
+  <h2>Musik</h2><div class="list">${row(tracks.length, 'Lagu di ponsel', 'moodify', 'local')}${row(lists.length, 'Playlist saya', 'moodify', 'local')}${row(hist.length, 'Terakhir diputar', 'moodify', 'local')}</div>`;
+  el.querySelectorAll('[data-go]').forEach(b => b.onclick = async () => { if (b.dataset.tab) await setSetting('moodTab', b.dataset.tab); go(b.dataset.go); });
+}
+
+return { render };
+})();
+// ===== Mode dev (khusus pemilik). Kode disimpan sebagai hash berulang bergaram, bukan teks asli. =====
+const DEV = { salt: 'e867b55965968964', hash: '0d05c9e99e12622d41805f332c9fae838cea786acf164222add33236015dde21', iter: 8000 };
+const sha256 = (() => {
+  const K = new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+  const enc = new TextEncoder(), w = new Uint32Array(64);
+  return s => {
+    const b = enc.encode(s), l = b.length, n = ((l + 9 + 63) >> 6) << 6, m = new Uint8Array(n);
+    m.set(b); m[l] = 0x80;
+    const dv = new DataView(m.buffer); dv.setUint32(n - 4, (l * 8) >>> 0); dv.setUint32(n - 8, Math.floor(l * 8 / 4294967296));
+    const H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+    for (let o = 0; o < n; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+      for (let i = 16; i < 64; i++) { const a = w[i - 15], c = w[i - 2]; w[i] = (w[i - 16] + (((a >>> 7) | (a << 25)) ^ ((a >>> 18) | (a << 14)) ^ (a >>> 3)) + w[i - 7] + (((c >>> 17) | (c << 15)) ^ ((c >>> 19) | (c << 13)) ^ (c >>> 10))) >>> 0; }
+      let a = H[0], b2 = H[1], c2 = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (let i = 0; i < 64; i++) {
+        const t1 = (h + (((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7))) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0;
+        const t2 = ((((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10))) + ((a & b2) ^ (a & c2) ^ (b2 & c2))) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c2; c2 = b2; b2 = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] += a; H[1] += b2; H[2] += c2; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+    }
+    return Array.from(H, x => x.toString(16).padStart(8, '0')).join('');
+  };
+})();
+const devHash = (p, salt, iter) => { let h = sha256(salt + p); for (let i = 0; i < iter; i++) h = sha256(h + salt + p); return h; };
+
+const dev = (() => {
+  const cred = async () => (await getSetting('devCred', null)) || DEV;
+  const isOn = async () => (await getSetting('devOn', false)) === true;
+  async function verify(p) {
+    const f = await getSetting('devFail', { n: 0, until: 0 }), now = Date.now();
+    if (f.until > now) return { wait: Math.ceil((f.until - now) / 1000) };
+    const c = await cred();
+    if (devHash(p, c.salt, c.iter) === c.hash) { await setSetting('devFail', { n: 0, until: 0 }); await setSetting('devOn', true); return { ok: true }; }
+    const n = f.n + 1; await setSetting('devFail', { n, until: n >= 3 ? now + 30000 * 2 ** (n - 3) : 0 });
+    return { ok: false };
+  }
+  function modal(title, labels, okText, onOk) {
+    const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div class="card" style="width:100%;max-width:340px"><b></b><div class="mf"></div><p class="muted mg" style="margin:8px 0;min-height:20px"></p><div class="row"><button class="btn mc">Batal</button><button class="btn primary mo"></button></div></div>`;
+    m.querySelector('b').textContent = title; m.querySelector('.mo').textContent = okText;
+    const box = m.querySelector('.mf'), msg = t => { m.querySelector('.mg').textContent = t; };
+    labels.forEach(l => { const lb = document.createElement('label'); lb.className = 'muted'; lb.textContent = l; const i = document.createElement('input'); i.type = 'password'; i.autocomplete = 'off'; i.setAttribute('aria-label', l); lb.append(i); box.append(lb); });
+    m.querySelector('.mc').onclick = () => m.remove();
+    const ok = m.querySelector('.mo');
+    ok.onclick = async () => {
+      ok.disabled = true;
+      try { if (await onOk([...box.querySelectorAll('input')].map(i => i.value), msg)) m.remove(); } catch (e) { console.error(e); msg('Terjadi kesalahan'); }
+      ok.disabled = false;
+    };
+    document.body.append(m); box.querySelector('input').focus();
+  }
+  function unlock(done) {
+    modal('Mode dev', ['Kode dev'], 'Buka', async ([p], msg) => {
+      if (!p) { msg('Isi kode dulu'); return false; }
+      msg('Memeriksa…'); await new Promise(r => setTimeout(r, 40));
+      const r = await verify(p);
+      if (r.ok) { toast('Mode dev aktif'); done(); return true; }
+      msg(r.wait ? `Terlalu banyak percobaan. Coba lagi dalam ${r.wait} detik.` : 'Kode salah'); return false;
+    });
+  }
+  function changeCode() {
+    modal('Ubah kode dev', ['Kode baru (minimal 8 karakter)', 'Ulangi kode baru'], 'Simpan', async ([a, b], msg) => {
+      if (a.length < 8) { msg('Minimal 8 karakter'); return false; }
+      if (a !== b) { msg('Kode tidak sama'); return false; }
+      const salt = Array.from(crypto.getRandomValues(new Uint8Array(8)), x => x.toString(16).padStart(2, '0')).join('');
+      await setSetting('devCred', { salt, iter: DEV.iter, hash: devHash(a, salt, DEV.iter) }); toast('Kode dev diubah'); return true;
+    });
+  }
+  const parse = f => {
+    const base = f.name.replace(/\.[^.]+$/, '').replace(/_+/g, ' ').trim(), m = base.split(' - ');
+    let name = base, artist = ''; if (m.length > 1) { artist = m.shift().trim(); name = m.join(' - ').trim(); }
+    return { name: name.slice(0, 60) || 'Tanpa judul', artist: artist.slice(0, 40) };
+  };
+  async function mount(box, rerender) {
+    if (!(await isOn())) { box.innerHTML = ''; return; }
+    box.innerHTML = `<h2>Mode Dev <span class="tag">Aktif</span></h2>
+    <div class="card"><p class="muted">Lagu yang ditambahkan di sini muncul sebagai lagu Bawaan di Moodify, bagian Musik lokal, hanya di aplikasi ini.</p>
+      <button class="btn primary" id="dadd" style="width:100%;margin-top:12px">Tambah lagu bawaan</button>
+      <input type="file" id="dmf" accept="audio/*,.mp3,.wav,.m4a" multiple hidden>
+      <h2 style="margin-top:18px">Lagu bawaan <span class="tag" id="dn">0</span></h2><div class="list" id="dl"></div>
+      <div class="chips" style="margin-top:14px"><button class="chip" id="dcode">Ubah kode</button><button class="chip" id="dlock">Kunci lagi</button></div></div>`;
+    const dl = box.querySelector('#dl');
+    const paint = async () => {
+      const tr = (await db.all('tracks')).filter(t => t.builtin).sort((a, b) => a.added - b.added);
+      box.querySelector('#dn').textContent = tr.length; dl.innerHTML = '';
+      if (!tr.length) dl.innerHTML = '<div class="empty">Belum ada lagu bawaan.</div>';
+      tr.forEach(t => {
+        const d = document.createElement('div'); d.className = 'item col';
+        d.innerHTML = `<div class="ctl"><input type="text" data-n maxlength="60" aria-label="Judul"></div><div class="ctl"><input type="text" data-a maxlength="40" placeholder="Artis" aria-label="Artis"></div>
+          <div class="ctl"><select data-m aria-label="Mood"><option value="">Mood…</option>${Object.keys(CATS).map(k => `<option value="${k}">${CATS[k].name}</option>`).join('')}</select><button class="btn sm" data-s>Simpan</button><button class="btn sm danger" data-d>Hapus</button></div>`;
+        d.querySelector('[data-n]').value = t.name; d.querySelector('[data-a]').value = t.artist || ''; d.querySelector('[data-m]').value = t.mood || '';
+        d.onclick = async e => {
+          const b = e.target.closest('button'); if (!b) return;
+          if (b.dataset.s !== undefined) {
+            t.name = d.querySelector('[data-n]').value.trim().slice(0, 60) || t.name; t.artist = d.querySelector('[data-a]').value.trim().slice(0, 40);
+            t.mood = d.querySelector('[data-m]').value || null; await db.put('tracks', t); toast('Tersimpan');
+          } else if (b.dataset.d !== undefined) {
+            if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Yakin?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Hapus'; } }, 3000); return; }
+            await db.del('tracks', t.id); await db.del('history', t.id).catch(() => {});
+            for (const l of await db.all('playlists')) if (l.ids.includes(t.id)) { l.ids = l.ids.filter(x => x !== t.id); await db.put('playlists', l); }
+            toast('Lagu dihapus'); paint();
+          }
+        };
+        dl.append(d);
+      });
+    };
+    box.querySelector('#dadd').onclick = () => box.querySelector('#dmf').click();
+    box.querySelector('#dmf').onchange = async e => {
+      let ok = 0, bad = 0;
+      for (const f of [...e.target.files]) {
+        if (!/^audio\//.test(f.type) && !/\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(f.name)) { bad++; continue; }
+        try { await db.put('tracks', { id: crypto.randomUUID(), ...parse(f), blob: f, mood: null, added: Date.now() + ok, builtin: true }); ok++; } catch { toast('Penyimpanan penuh'); break; }
+      }
+      e.target.value = ''; toast(ok ? `${ok} lagu bawaan ditambahkan` + (bad ? `, ${bad} dilewati` : '') : 'File harus audio'); paint();
+    };
+    box.querySelector('#dcode').onclick = changeCode;
+    box.querySelector('#dlock').onclick = async () => { await setSetting('devOn', false); toast('Mode dev dikunci'); rerender(); };
+    paint();
+  }
+  return { isOn, unlock, mount };
+})();
+
+const settings = (() => {
+
+const seg = (id, opts, cur) => `<div class="seg" id="${id}">${opts.map(([v, l]) => `<button data-v="${v}" class="${v === cur ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+const fmt = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
+
+async function render(el) {
+  const theme = document.documentElement.dataset.theme || 'dark', lang = await getSetting('lang', 'id');
+  const spId = await getSetting('spId', ''), spUri = await getSetting('spUri', ''), tok = await getSetting('spTok', null);
+  let usage = 'Tidak tersedia';
+  try { const e = await navigator.storage.estimate(); usage = `${fmt(e.usage)} dari ${fmt(e.quota)}`; } catch {}
+  el.innerHTML = `<h1>Settings</h1>
+  <div class="card" style="margin-top:18px">
+    <div class="set"><span>Tema</span>${seg('th', [['dark', 'Dark'], ['light', 'Light']], theme)}</div>
+    <div class="set"><span>Bahasa</span>${seg('lg', [['id', 'Indonesia'], ['en', 'English']], lang)}</div>
+    <div class="set"><span>Tutorial<br><small class="muted">Panduan bergambar</small></span><button class="btn" id="tu">Buka</button></div>
+  </div>
+  <h2>Koneksi API</h2>
+  <div class="card"><div class="row" style="align-items:center"><b>Spotify</b><span class="tag" style="flex:0 0 auto" id="stt">${tok ? 'Terhubung' : spId ? 'ID tersimpan' : 'Belum diatur'}</span></div>
+    <p class="muted" style="margin:6px 0 4px">Tempel Client ID dari dashboard developer Spotify. Jangan isi Client Secret, aplikasi ini tidak membutuhkannya.</p>
+    <label class="muted" for="cid">Client ID</label>
+    <input type="text" id="cid" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="32 karakter huruf dan angka" maxlength="64">
+    <label class="muted" for="uri">Redirect URI</label>
+    <input type="url" id="uri" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://contoh.com/moodcraft/">
+    <p class="muted" style="margin-top:6px;font-size:13px">Harus sama persis dengan Redirect URI yang kamu daftarkan di dashboard Spotify. Kosongkan untuk memakai alamat bawaan (di APK: com.moodcraft.app://callback).</p>
+    <div class="chips" style="margin-top:12px"><button class="chip main" id="sv">Simpan</button><button class="chip" id="cu">Salin Redirect URI</button><button class="chip" id="cn">${tok ? 'Putuskan' : 'Hubungkan'}</button><button class="chip" id="dc">Hapus API</button></div>
+    <p class="muted" style="margin-top:12px;font-size:13px">Disimpan hanya di penyimpanan aplikasi ini, tidak dikirim ke server lain.</p></div>
+  <h2>Data</h2>
+  <div class="card">
+    <div class="set"><span>Penyimpanan<br><small class="muted">${usage}</small></span></div>
+    <div class="set"><span>Hapus cache<br><small class="muted">Skin, lagu, dan playlist tidak ikut terhapus</small></span><button class="btn" id="cc">Hapus</button></div>
+    <div class="set"><span>Hapus semua data<br><small class="muted">Skin, lagu, playlist, riwayat, pengaturan</small></span><button class="btn danger" id="ca">Hapus</button></div>
+  </div>
+  <div id="devbox"></div>
+  <h2>Tentang</h2>
+  <div class="card"><b>MOODCRAFT</b> <span id="vr">v${APP_VERSION}</span><p class="muted">Your Skin. Your Sound. Your World.</p></div>`;
+  el.querySelector('#cid').value = spId; el.querySelector('#uri').value = spUri;
+  dev.mount(el.querySelector('#devbox'), () => render(el));
+  let taps = 0, tt = 0;
+  el.querySelector('#vr').onclick = async () => {
+    const n = Date.now(); taps = n - tt > 4000 ? 1 : taps + 1; tt = n;
+    if (taps >= 7) { taps = 0; if (await dev.isOn()) toast('Mode dev sudah aktif'); else dev.unlock(() => render(el)); }
+  };
+
+  el.querySelector('#th').onclick = async e => { const v = e.target.dataset.v; if (!v) return; await applyTheme(v); render(el); };
+  el.querySelector('#lg').onclick = async e => { const v = e.target.dataset.v; if (!v) return; await setSetting('lang', v); render(el); toast(v === 'en' ? 'Language set to English' : 'Bahasa diatur ke Indonesia'); };
+  el.querySelector('#tu').onclick = () => go('tutorial');
+
+  const save = async () => {
+    const id = el.querySelector('#cid').value.trim(), uri = el.querySelector('#uri').value.trim();
+    if (id && !/^[a-f0-9]{32}$/i.test(id)) { toast('Client ID harus 32 karakter huruf a-f dan angka'); return false; }
+    if (uri && !/^[a-z][a-z0-9+.-]*:\/\//i.test(uri)) { toast('Redirect URI harus diawali https:// atau skema aplikasi'); return false; }
+    await setSetting('spId', id); await setSetting('spUri', uri); return true;
+  };
+  el.querySelector('#sv').onclick = async () => { if (await save()) { toast('Pengaturan API disimpan'); render(el); } };
+  el.querySelector('#cu').onclick = async () => {
+    const u = el.querySelector('#uri').value.trim() || spotify.defUri();
+    if (!u) return toast('Isi Redirect URI dulu');
+    try { await navigator.clipboard.writeText(u); toast('Redirect URI disalin'); } catch { toast(u); }
+  };
+  el.querySelector('#cn').onclick = async () => {
+    if (tok) { await spotify.logout(); toast('Spotify diputuskan'); return render(el); }
+    if (!(await save())) return;
+    spotify.login().catch(e => toast(e.message));
+  };
+  const dc = el.querySelector('#dc');
+  dc.onclick = async () => {
+    if (!dc.dataset.sure) { dc.dataset.sure = 1; dc.textContent = 'Yakin?'; setTimeout(() => { if (dc.isConnected) { delete dc.dataset.sure; dc.textContent = 'Hapus API'; } }, 3000); return; }
+    for (const k of ['spId', 'spUri', 'spTok', 'spPkce']) await db.del('settings', k);
+    toast('Data API dihapus'); render(el);
+  };
+  el.querySelector('#cc').onclick = async () => {
+    try { for (const k of await caches.keys()) await caches.delete(k); toast('Cache dihapus'); } catch { toast('Tidak ada cache untuk dihapus'); }
+  };
+  const ca = el.querySelector('#ca'); ca.onclick = async () => {
+    if (!ca.dataset.sure) { ca.dataset.sure = 1; ca.textContent = 'Yakin?'; setTimeout(() => { if (ca.isConnected) { delete ca.dataset.sure; ca.textContent = 'Hapus'; } }, 3000); return; }
+    for (const s of ['skins', 'tracks', 'playlists', 'history', 'settings']) await db.clear(s);
+    await applyTheme('dark'); toast('Semua data dihapus'); render(el);
+  };
+}
+
+return { render };
+})();
+
+const tutorial = (() => {
+const C = { bg: '#0A0E1A', sf: '#121832', rs: '#1A2145', ln: '#252D58', tx: '#E8EAF6', mu: '#8D93B8', v: '#8B5CF6', b: '#3B82F6', o: '#F59E0B' };
+const R = (x, y, w, h, r, f, s) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"${s ? ` stroke="${s}"` : ''}/>`;
+const T = (x, y, s, z = 9, f = C.tx, a = 'start', w = 400) => `<text x="${x}" y="${y}" font-size="${z}" fill="${f}" text-anchor="${a}" font-weight="${w}" font-family="Segoe UI,Roboto,sans-serif">${s}</text>`;
+const pin = (n, x, y) => `<circle cx="${x}" cy="${y}" r="8" fill="${C.o}" stroke="#0A0E1A" stroke-width="1.5"/>${T(x, y + 3.5, n, 10, '#1a1200', 'middle', 700)}`;
+const chip = (x, y, w, l, on, z = 7) => R(x, y, w, 16, 8, on ? 'url(#g)' : C.sf, on ? null : C.ln) + T(x + w / 2, y + 11, l, z, on ? '#fff' : C.tx, 'middle');
+const head = s => T(14, 32, s, 15, C.tx, 'start', 700);
+const navb = a => R(0, 300, 180, 40, 0, C.sf, C.ln) + ['Home', 'Minecraft', 'Moodify', 'Library', 'Settings'].map((l, i) => `<circle cx="${18 + 36 * i}" cy="312" r="6" fill="${i === a ? C.v : C.ln}"/>` + T(18 + 36 * i, 330, l, 5.5, i === a ? C.tx : C.mu, 'middle')).join('');
+const tabs = (y, a, labels) => R(14, y, 152, 20, 10, C.sf, C.ln) + labels.map((l, i) => (i === a ? R(16 + i * 50, y + 2, 48, 16, 8, 'url(#g)') : '') + T(40 + i * 50, y + 13, l, 7.5, i === a ? '#fff' : C.mu, 'middle', i === a ? 700 : 400)).join('');
+const fig = (cx, y, p, P = {}) => {
+  const sk = '#C99A6B', limb = (x, yy, w, h, f, a = 0) => `<rect x="${x}" y="${yy}" width="${w}" height="${h}" fill="${f}" transform="rotate(${a} ${x + w / 2} ${yy})"/>`;
+  return limb(cx - 4 * p, y + 20 * p, 4 * p, 12 * p, '#2F3A8F', P.ll || 0) + limb(cx, y + 20 * p, 4 * p, 12 * p, '#2F3A8F', P.rl || 0)
+    + limb(cx - 8 * p, y + 8 * p, 4 * p, 12 * p, sk, P.la || 0) + limb(cx + 4 * p, y + 8 * p, 4 * p, 12 * p, sk, P.ra || 0)
+    + R(cx - 4 * p, y + 8 * p, 8 * p, 12 * p, 0, '#3B82F6') + R(cx - 4 * p, y, 8 * p, 8 * p, 0, sk) + R(cx - 4 * p, y, 8 * p, 3 * p, 0, '#3B2A1A')
+    + R(cx - 3 * p, y + 4 * p, 2 * p, p, 0, '#fff') + R(cx + p, y + 4 * p, 2 * p, p, 0, '#fff') + R(cx - 2 * p, y + 4 * p, p, p, 0, '#3B2A7A') + R(cx + p, y + 4 * p, p, p, 0, '#3B2A7A');
+};
+const svg = (inner, label) => `<svg class="shot" viewBox="0 0 180 340" role="img" aria-label="Ilustrasi layar: ${label}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs>${R(0, 0, 180, 340, 0, C.bg)}${inner}</svg>`;
+const stage = (y, h) => R(14, y, 152, h, 14, '#141A3A', C.ln);
+
+const mHome = () => svg(
+  R(14, 14, 22, 22, 6, C.sf, C.ln) + R(19, 19, 4, 4, 1, C.v) + R(25, 19, 4, 4, 1, C.b) + T(44, 29, 'MOODCRAFT', 10, C.tx, 'start', 700)
+  + T(14, 66, 'Selamat malam', 15, C.tx, 'start', 700) + T(14, 80, 'Mau bikin apa hari ini?', 8, C.mu)
+  + R(14, 92, 74, 54, 12, 'url(#g)') + T(22, 130, 'Minecraft Tools', 8, '#fff', 'start', 700) + T(22, 139, 'Skin, editor, pose', 6, '#E0E4FF')
+  + R(92, 92, 74, 54, 12, 'url(#g)') + T(100, 130, 'Moodify', 8, '#fff', 'start', 700) + T(100, 139, 'Musik sesuai mood', 6, '#E0E4FF')
+  + T(14, 168, 'Skin terakhir', 10, C.tx, 'start', 700) + [0, 1, 2].map(i => R(14 + i * 54, 176, 48, 48, 8, C.rs)).join('')
+  + T(14, 246, 'Akses cepat', 10, C.tx, 'start', 700)
+  + ['Upload skin', 'Cari mood', 'Musik lokal', 'Tutorial'].map((l, i) => R(14 + (i % 2) * 78, 254 + (i >> 1) * 22, 74, 18, 8, C.sf, C.ln) + T(22 + (i % 2) * 78, 266 + (i >> 1) * 22, l, 7.5)).join('')
+  + navb(0) + pin(1, 26, 104) + pin(2, 154, 104) + pin(3, 158, 285) + pin(4, 90, 304), 'Layar utama');
+
+const mUpload = () => svg(
+  head('Minecraft') + T(14, 46, 'Upload, lihat, edit, dan atur pose.', 7.5, C.mu)
+  + R(14, 56, 152, 26, 10, 'url(#g)') + T(90, 73, 'Upload skin', 9, '#fff', 'middle', 700)
+  + stage(92, 120) + fig(90, 100, 3)
+  + T(14, 232, 'Skin saya', 10, C.tx, 'start', 700)
+  + R(14, 240, 152, 36, 12, C.sf, C.v) + R(22, 246, 24, 24, 5, C.rs) + T(54, 256, 'Steve skin', 8, C.tx, 'start', 700) + T(54, 267, 'Steve', 6.5, C.mu)
+  + R(114, 252, 44, 14, 7, C.rs) + T(136, 262, 'Hapus', 6.5, '#F87171', 'middle')
+  + navb(1) + pin(1, 26, 69) + pin(2, 26, 106) + pin(3, 160, 246), 'Upload skin');
+
+const mView = () => svg(
+  head('Minecraft') + stage(42, 100) + fig(90, 48, 2.8) + tabs(150, 0, ['Lihat', 'Edit', 'Pose'])
+  + R(14, 178, 152, 106, 14, C.sf, C.ln)
+  + T(24, 194, 'Model', 7.5) + chip(96, 184, 32, 'Steve', 1) + chip(131, 184, 28, 'Alex', 0)
+  + T(24, 214, 'Layer luar', 7.5) + chip(96, 204, 32, 'On', 1) + chip(131, 204, 28, 'Off', 0)
+  + T(24, 234, 'Kamera', 7.5) + [['Depan', 1], ['Blkg', 0], ['Kiri', 0], ['Kanan', 0]].map(([l, o], i) => chip(80 + i * 22, 224, 20, l, o, 4.5)).join('')
+  + T(24, 254, 'Latar', 7.5) + ['#141A3A', '#0A0E1A', '#3B2A7A', '#2E7D5B', '#E8EAF6'].map((c, i) => `<circle cx="${100 + i * 14}" cy="251" r="5" fill="${c}" stroke="${C.ln}"/>`).join('')
+  + chip(24, 264, 82, 'Ambil screenshot', 1) + chip(110, 264, 48, 'Export', 0)
+  + navb(1) + pin(1, 30, 56) + pin(2, 10, 160) + pin(3, 10, 192) + pin(4, 12, 272), 'Lihat skin 3D');
+
+const mEdit = () => {
+  const x0 = 24, y0 = 190, c = 8; let g = '';
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 14; i++) g += R(x0 + i * c, y0 + j * c, c, c, 0, (i + j) % 2 ? '#1A2145' : '#222B57');
+  g += R(x0 + 4 * c, y0 + 1 * c, 6 * c, 6 * c, 0, '#C99A6B') + R(x0 + 4 * c, y0 + c, 6 * c, 2 * c, 0, '#3B2A1A') + R(x0 + 5 * c, y0 + 4 * c, c, c, 0, '#3B2A7A') + R(x0 + 8 * c, y0 + 4 * c, c, c, 0, '#3B2A7A');
+  return svg(
+    head('Minecraft') + stage(40, 56) + fig(90, 44, 1.3) + tabs(102, 1, ['Lihat', 'Edit', 'Pose'])
+    + ['Kuas', 'Hapus', 'Isi', 'Pipet', 'Geser'].map((l, i) => chip(16 + i * 30, 130, 28, l, i === 0, 6)).join('')
+    + T(16, 160, 'Warna', 7.5) + ['#8B5CF6', '#3B82F6', '#C99A6B', '#3B2A1A', '#fff'].map((cl, i) => `<circle cx="${60 + i * 14}" cy="157" r="5" fill="${cl}" stroke="${C.ln}"/>`).join('') + R(134, 150, 26, 14, 4, '#8B5CF6')
+    + R(18, 174, 144, 90, 10, C.sf, C.ln) + g
+    + chip(16, 272, 30, 'Undo', 0) + chip(50, 272, 30, 'Redo', 0) + chip(84, 272, 30, 'Grid', 0) + chip(118, 272, 46, 'Simpan', 1)
+    + navb(1) + pin(1, 10, 138) + pin(2, 150, 148) + pin(3, 30, 188) + pin(4, 10, 272) + pin(5, 168, 272), 'Edit skin');
+};
+
+const mPose = () => svg(
+  head('Minecraft') + stage(40, 76) + fig(90, 46, 2, { la: 30, ra: -30, ll: 12, rl: -12 }) + tabs(122, 2, ['Lihat', 'Edit', 'Pose'])
+  + R(14, 148, 152, 62, 14, C.sf, C.ln) + T(22, 162, 'Pose siap pakai', 8, C.tx, 'start', 700)
+  + chip(22, 168, 38, 'Walking', 1) + chip(64, 168, 38, 'Running', 0) + chip(106, 168, 34, 'Sitting', 0) + chip(22, 188, 38, 'Dancing', 0) + chip(64, 188, 34, 'Waving', 0) + chip(102, 188, 38, 'Jumping', 0)
+  + R(14, 216, 152, 76, 14, C.sf, C.ln)
+  + [['Kepala Angguk', 0.5], ['Badan Putar', 0.7], ['Tangan Kiri ayun', 0.3]].map(([l, v], i) => T(22, 236 + i * 20, l, 7) + R(96, 232 + i * 20, 60, 4, 2, C.rs) + R(96, 232 + i * 20, 60 * v, 4, 2, 'url(#g)') + `<circle cx="${96 + 60 * v}" cy="${234 + i * 20}" r="5" fill="#fff"/>`).join('')
+  + navb(1) + pin(1, 140, 132) + pin(2, 12, 152) + pin(3, 160, 226), 'Atur pose');
+
+const mAnim = () => svg(
+  head('Minecraft') + stage(40, 76) + fig(90, 46, 2, { la: 100, ra: -100, ll: 14, rl: -14 })
+  + `<path d="M30 70 q-8 14 0 28 M150 70 q8 14 0 28" stroke="${C.v}" stroke-width="2" fill="none" stroke-linecap="round"/>`
+  + tabs(122, 2, ['Lihat', 'Edit', 'Pose'])
+  + R(14, 148, 152, 120, 14, C.sf, C.ln) + T(22, 162, 'Animasi', 8, C.tx, 'start', 700)
+  + ['Diam', 'Napas', 'Jalan', 'Lari', 'Melambai'].map((l, i) => chip(20 + i * 29, 168, 27, l, i === 2, 5.5)).join('')
+  + ['Menari', 'Lompat', 'Tinju', 'Tendang', 'Duduk'].map((l, i) => chip(20 + i * 29, 188, 27, l, 0, 5.5)).join('')
+  + T(22, 220, 'Kecepatan', 7.5) + R(80, 216, 76, 4, 2, C.rs) + R(80, 216, 40, 4, 2, 'url(#g)') + '<circle cx="120" cy="218" r="5" fill="#fff"/>'
+  + chip(22, 236, 40, 'Jeda', 0) + chip(66, 236, 70, 'Putar otomatis', 0)
+  + navb(1) + pin(1, 16, 176) + pin(2, 160, 212) + pin(3, 22, 234) + pin(4, 140, 244), 'Animasi karakter');
+
+const mShot = () => svg(
+  R(0, 0, 180, 340, 0, '#05081A') + R(30, 50, 120, 150, 12, '#141A3A') + fig(90, 62, 3.2)
+  + T(90, 222, 'Tekan lama gambar, lalu pilih', 7, C.tx, 'middle') + T(90, 233, 'Simpan gambar.', 7, C.tx, 'middle')
+  + R(24, 248, 64, 24, 10, C.sf, C.ln) + T(56, 264, 'Unduh', 8, C.tx, 'middle', 700) + R(92, 248, 64, 24, 10, 'url(#g)') + T(124, 264, 'Tutup', 8, '#fff', 'middle', 700)
+  + pin(1, 38, 58) + pin(2, 30, 254) + pin(3, 150, 254), 'Hasil screenshot');
+
+const mMood = () => svg(
+  T(14, 28, 'Back', 8, C.mu) + T(14, 50, 'Question 1 of 3', 7.5, C.mu) + R(14, 56, 152, 4, 2, C.rs) + R(14, 56, 50, 4, 2, 'url(#g)')
+  + T(14, 84, 'How are you feeling', 13, C.tx, 'start', 700) + T(14, 100, 'right now?', 13, C.tx, 'start', 700)
+  + ['Full of Energy', 'Happy', 'Normal', 'Tired', 'Exhausted', "I Don't Know"].map((l, i) => R(14, 112 + i * 28, 152, 24, 10, C.sf, C.ln) + T(24, 128 + i * 28, l, 8.5, C.tx, 'start', 600)).join('')
+  + navb(2) + pin(1, 160, 50) + pin(2, 158, 124) + pin(3, 52, 25), 'Pertanyaan Mood Finder');
+
+const mResult = () => svg(
+  T(14, 28, 'Back', 8, C.mu) + T(14, 50, 'Your vibe', 7.5, C.mu) + T(14, 76, 'Bright &amp; Cheerful', 15, C.tx, 'start', 700)
+  + T(14, 98, 'Recommended', 10, C.tx, 'start', 700) + chip(14, 106, 62, 'Feel-good Pop', 1) + chip(80, 106, 44, 'Indie Pop', 0) + chip(128, 106, 28, 'Funk', 0) + chip(14, 128, 50, 'Dance Pop', 0)
+  + R(14, 154, 152, 54, 14, C.sf, C.ln) + T(22, 170, 'Why this fits', 8, C.tx, 'start', 700) + T(22, 184, 'Upbeat melodies and major keys', 6.5, C.mu) + T(22, 195, 'lift a good mood even higher.', 6.5, C.mu)
+  + R(14, 222, 74, 24, 10, 'url(#g)') + T(51, 238, 'Putar musik lokal', 6.5, '#fff', 'middle', 700) + R(92, 222, 74, 24, 10, C.sf, C.ln) + T(129, 238, 'Cari di Spotify', 6.5, C.tx, 'middle', 700)
+  + R(14, 254, 74, 24, 10, C.sf, C.ln) + T(51, 270, 'Try again', 7, C.tx, 'middle') + R(92, 254, 74, 24, 10, C.sf, C.ln) + T(129, 270, 'Surprise Me', 7, C.tx, 'middle')
+  + navb(2) + pin(1, 160, 70) + pin(2, 164, 108) + pin(3, 14, 224), 'Hasil mood');
+
+const mLocal = () => svg(
+  head('Moodify') + tabs(44, 1, ['Mood', 'Musik lokal', 'Spotify'])
+  + R(14, 74, 152, 24, 10, 'url(#g)') + T(90, 90, 'Tambah musik', 8.5, '#fff', 'middle', 700)
+  + chip(14, 108, 34, 'Semua', 1) + chip(52, 108, 34, 'Happy', 0) + chip(90, 108, 28, 'Sad', 0) + chip(122, 108, 34, 'Chill', 0)
+  + [0, 1].map(i => R(14, 132 + i * 62, 152, 56, 14, C.sf, i ? C.ln : C.v) + T(24, 148 + i * 62, i ? 'Ocean Eyes' : 'Summer Nights', 8.5, i ? C.tx : C.v, 'start', 700) + T(24, 159 + i * 62, 'Artis tidak diketahui', 6.5, C.mu)
+    + R(24, 166 + i * 62, 44, 16, 6, C.rs, C.ln) + T(46, 177 + i * 62, 'Happy', 6.5, C.tx, 'middle') + R(72, 166 + i * 62, 56, 16, 6, C.rs, C.ln) + T(100, 177 + i * 62, '+ Playlist', 6.5, C.tx, 'middle') + T(146, 177 + i * 62, 'Hapus', 6.5, '#F87171', 'middle')).join('')
+  + R(8, 256, 164, 40, 16, C.rs, C.v) + `<circle cx="28" cy="270" r="9" fill="url(#g)"/>` + T(44, 268, 'Summer Nights', 7.5, C.tx, 'start', 700) + T(44, 277, 'Artis tidak diketahui', 6, C.mu) + R(16, 288, 148, 2, 1, C.ln) + R(16, 288, 60, 2, 1, C.v)
+  + navb(2) + pin(1, 168, 46) + pin(2, 24, 80) + pin(3, 160, 116) + pin(4, 160, 150) + pin(5, 160, 262), 'Musik lokal');
+
+const mApi = () => svg(
+  head('Settings') + T(14, 54, 'Koneksi API', 11, C.tx, 'start', 700)
+  + R(14, 62, 152, 196, 14, C.sf, C.ln) + T(24, 80, 'Spotify', 9, C.tx, 'start', 700) + R(108, 68, 50, 14, 7, C.rs) + T(133, 78, 'Belum diatur', 5.5, C.mu, 'middle')
+  + T(24, 100, 'Client ID', 7, C.mu) + R(24, 104, 132, 18, 8, C.rs, C.ln) + T(30, 116, 'a1b2c3d4e5f6a7b8c9d0e1f2...', 6.5, C.mu)
+  + T(24, 138, 'Redirect URI', 7, C.mu) + R(24, 142, 132, 18, 8, C.rs, C.ln) + T(30, 154, 'https://contoh.com/moodcraft/', 6.5, C.mu)
+  + T(24, 176, 'Jangan isi Client Secret.', 6.5, C.o)
+  + chip(24, 186, 40, 'Simpan', 1) + chip(68, 186, 70, 'Salin Redirect URI', 0, 5.5) + chip(24, 208, 56, 'Hubungkan', 0) + chip(84, 208, 54, 'Hapus API', 0)
+  + navb(4) + pin(1, 162, 112) + pin(2, 162, 150) + pin(3, 14, 186) + pin(4, 14, 210), 'Pengaturan Koneksi API');
+
+const mSp = () => svg(
+  head('Moodify') + tabs(44, 2, ['Mood', 'Musik lokal', 'Spotify'])
+  + R(14, 74, 152, 38, 14, C.sf, C.ln) + T(24, 90, 'Budi', 8.5, C.tx, 'start', 700) + T(24, 101, 'Akun Spotify terhubung', 6.5, C.mu) + chip(116, 84, 42, 'Putuskan', 0, 6)
+  + T(14, 130, 'Cari playlist', 10, C.tx, 'start', 700) + R(14, 138, 106, 20, 8, C.rs, C.ln) + T(22, 151, 'Feel-good Pop', 7.5, C.tx) + R(124, 138, 42, 20, 8, 'url(#g)') + T(145, 151, 'Cari', 8, '#fff', 'middle', 700)
+  + [0, 1, 2].map(i => R(14, 168 + i * 42, 152, 36, 12, C.sf, C.ln) + R(20, 174 + i * 42, 24, 24, 5, C.rs) + T(50, 184 + i * 42, ['Feel Good Hits', 'Happy Pop Mix', 'Indie Sunshine'][i], 7.5, C.tx, 'start', 700) + T(50, 194 + i * 42, 'Spotify', 6, C.mu) + R(128, 178 + i * 42, 32, 16, 8, C.rs, C.ln) + T(144, 189 + i * 42, 'Buka', 6.5, C.tx, 'middle')).join('')
+  + navb(2) + pin(1, 14, 138) + pin(2, 24, 172) + pin(3, 160, 178), 'Pencarian playlist Spotify');
+
+const STEPS = [
+  { short: 'Layar utama', title: 'Mengenal layar utama', mock: mHome, intro: 'Layar Home adalah pintu masuk. Dari sini kamu bisa lompat ke semua fitur.',
+    pins: ['Minecraft Tools: upload, lihat 3D, edit, dan atur pose skin.', 'Moodify: cari musik sesuai suasana hati, putar musik dari ponsel, atau cari playlist Spotify.', 'Akses cepat: tombol pintas ke Upload skin, Cari mood, Musik lokal, dan Tutorial ini.', 'Menu bawah: pindah antara Home, Minecraft, Moodify, Library, dan Settings kapan saja.'] },
+  { short: 'Upload skin', title: 'Upload skin Minecraft', mock: mUpload, intro: 'Siapkan file skin berformat PNG berukuran tepat 64x64 piksel (skin lama 64x32 belum didukung).',
+    pins: ['Tekan Upload skin, lalu pilih file PNG dari ponsel.', 'Skin langsung tampil 3D. Model Steve atau Alex terdeteksi otomatis.', 'Daftar Skin saya: ketuk untuk memilih skin aktif, Ganti nama, atau Hapus (ketuk dua kali untuk konfirmasi).'] },
+  { short: 'Lihat 3D', title: 'Melihat skin dalam 3D', mock: mView, intro: 'Putar dan periksa skin dari segala sisi, lalu simpan hasilnya sebagai gambar.',
+    pins: ['Geser satu jari untuk memutar karakter. Cubit dua jari untuk zoom.', 'Tiga tab: Lihat (tampilan), Edit (pixel editor), Pose (gerakan).', 'Model: Steve (lengan 4 piksel) atau Alex (lengan 3 piksel). Layer luar bisa dimatikan untuk melihat badan polos.', 'Ambil screenshot menyimpan render karakter beresolusi tinggi. Pilih Transparan jika tidak mau latar.'] },
+  { short: 'Edit skin', title: 'Mengedit skin dengan pixel editor', mock: mEdit, intro: 'Buka tab Edit. Karakter 3D di atas ikut berubah langsung saat kamu menggambar.',
+    pins: ['Pilih alat: Kuas, Penghapus, Isi (cat ember), Pipet (ambil warna), Geser (gulir kanvas).', 'Pilih warna dari warna terakhir atau kotak warna. Pilih Area (Kepala, Badan, dll) agar gambar tidak keluar dari bagian itu.', 'Kanvas 64x64: sentuh dan geser untuk menggambar. Zoom + dan Zoom - mengatur ukuran kanvas.', 'Undo dan Redo membatalkan atau mengulang sampai 50 langkah.', 'Simpan menimpa skin, Simpan salinan membuat skin baru, Export PNG 64x64 untuk dipakai di Minecraft.'] },
+  { short: 'Atur pose', title: 'Mengatur pose karakter', mock: mPose, intro: 'Buka tab Pose untuk menggerakkan kepala, badan, tangan, dan kaki secara manual.',
+    pins: ['Tab Pose aktif. Karakter di atas langsung mengikuti pengaturanmu.', 'Pose siap pakai: Walking, Running, Sitting, Dancing, Waving, Jumping, Fighting.', 'Slider untuk mengatur tiap bagian tubuh. Di bagian paling bawah ada Pose saya untuk menyimpan pose buatanmu.'] },
+  { short: 'Animasi', title: 'Membuat karakter bergerak', mock: mAnim, intro: 'Pose sekarang bisa bergerak. Pilih satu animasi dan karakter langsung beraksi.',
+    pins: ['Pilih animasi: Napas, Jalan, Lari, Melambai, Menari, Lompat, Tinju, Tendang, atau Duduk. Pilih Diam untuk berhenti.', 'Geser Kecepatan untuk membuat gerakan lebih lambat atau lebih cepat.', 'Jeda membekukan gerakan di satu momen, cocok untuk screenshot. Tekan lagi (Lanjut) untuk meneruskan.', 'Putar otomatis memutar kamera mengelilingi karakter. Slider pose tetap bisa digabung dengan animasi.'] },
+  { short: 'Screenshot', title: 'Menyimpan screenshot dan skin', mock: mShot, intro: 'Setelah menekan Ambil screenshot atau Export, hasilnya muncul di layar ini.',
+    pins: ['Pratinjau hasil gambar.', 'Tekan lama gambar lalu pilih Simpan gambar, atau tekan Unduh. Di aplikasi APK muncul menu Bagikan: pilih Simpan ke perangkat atau kirim ke aplikasi lain.', 'Tutup untuk kembali ke editor.'] },
+  { short: 'Mood Finder', title: 'Mencari musik lewat Mood Finder', mock: mMood, intro: 'Buka Moodify lalu tekan Find my mood. Jawab 3 pertanyaan singkat. Tidak yakin? Tekan Surprise Me.',
+    pins: ['Bar kemajuan menunjukkan kamu ada di pertanyaan ke berapa.', 'Ketuk satu jawaban untuk lanjut ke pertanyaan berikutnya.', 'Back untuk kembali dan mengubah jawaban.'] },
+  { short: 'Hasil mood', title: 'Membaca hasil mood', mock: mResult, intro: 'Aplikasi menampilkan suasana yang cocok dan genre musiknya.',
+    pins: ['Vibe kamu hari ini.', 'Genre yang disarankan. Yang berwarna adalah paling cocok.', 'Putar musik lokal memutar lagu di ponselmu yang bermood sama. Cari di Spotify membuka pencarian playlist untuk genre itu.'] },
+  { short: 'Musik lokal', title: 'Memutar musik dari ponsel', mock: mLocal, intro: 'Tab Musik lokal memutar musik dari ponsel tanpa internet. Di APK buatan GitHub, musik di HP terbaca otomatis (izinkan akses musik saat diminta). Di versi lain, tambahkan file lewat tombol Tambah musik.',
+    pins: ['Pilih tab Musik lokal di dalam Moodify.', 'Tambah musik: pilih satu atau banyak file audio. Nama file berformat Artis - Judul akan dipisah otomatis.', 'Filter mood: tampilkan hanya lagu dengan mood tertentu.', 'Atur mood lagu, tambahkan ke playlist, atau hapus. Ketuk judul lagu untuk memutar.', 'Mini-player muncul di bawah: lagu sebelumnya, putar atau jeda, berikutnya, acak, ulang, dan geser posisi lagu. Tetap jalan saat pindah halaman.'] },
+  { short: 'Koneksi API', title: 'Menaruh Client ID Spotify (API)', mock: mApi,
+    intro: 'Agar bisa terhubung ke Spotify, kamu perlu Client ID gratis:<br>1. Buka developer.spotify.com/dashboard lalu login.<br>2. Create app. Isi nama bebas, centang Web API.<br>3. Pada Redirect URI isi alamat yang tampil di Settings (tekan Salin Redirect URI). Di APK alamatnya com.moodcraft.app://callback. Lalu Save.<br>4. Salin Client ID dari halaman app tersebut dan tempel di Settings.<br>Jika app Spotify masih mode Development, tambahkan akun kamu di User Management.',
+    pins: ['Tempel Client ID (32 karakter huruf dan angka).', 'Redirect URI harus sama persis dengan yang kamu daftarkan di Spotify. Kosongkan untuk memakai alamat bawaan (di APK: com.moodcraft.app://callback).', 'Simpan. Aplikasi memeriksa format sebelum menyimpan.', 'Hubungkan membuka login Spotify. Hapus API menghapus ID dan sesi login.'] },
+  { short: 'Spotify', title: 'Mencari playlist di Spotify', mock: mSp, intro: 'Setelah terhubung, tab Spotify menampilkan pencarian playlist. Pemutaran penuh dilakukan di aplikasi Spotify (butuh Premium).',
+    pins: ['Ketik genre atau suasana, atau ketuk chip genre dari mood terakhirmu, lalu Cari.', 'Hasil playlist lengkap dengan nama pembuat.', 'Buka membuka playlist di aplikasi Spotify.'] },
+];
+const FAQ = [
+  ['Muncul pesan "Ukuran harus 64x64 px"', 'Skin harus PNG 64x64. Skin lama berukuran 64x32 perlu dikonversi dulu ke 64x64 dengan editor lain.'],
+  ['Karakter 3D tidak muncul', 'Pustaka 3D dimuat dari internet saat aplikasi dibuka, jadi pastikan online untuk pertama kali. Perangkat juga harus mendukung WebGL.'],
+  ['Lagu tidak bisa diputar', 'Pakai file MP3, WAV, atau M4A yang tidak rusak. Jika tetap gagal, tambahkan ulang file-nya.'],
+  ['Login Spotify gagal', 'Pastikan Client ID benar, Redirect URI sama persis (termasuk garis miring di akhir) dengan yang ada di dashboard Spotify, dan akunmu sudah ditambahkan di User Management bila app masih mode Development.'],
+  ['Spotify tidak memutar lagu di dalam aplikasi', 'Benar. Aplikasi hanya mencari playlist dan membukanya di aplikasi Spotify. Pemutaran penuh membutuhkan Spotify Premium.'],
+  ['Data saya hilang', 'Semua data tersimpan di penyimpanan aplikasi. Data hilang jika kamu memilih Hapus semua data, menghapus data aplikasi dari pengaturan ponsel, atau menghapus aplikasi. Export skin PNG sebagai cadangan.'],
+];
+
+async function render(el) {
+  try { await setSetting('tutSeen', true); } catch {}
+  el.innerHTML = `<h1>Tutorial</h1><p class="sub">Panduan lengkap dari awal. Gambar di setiap langkah adalah ilustrasi layar aplikasi, angka oranye sesuai nomor di bawahnya.</p>
+  <div class="toc">${STEPS.map((s, i) => `<button class="chip" data-i="${i}">${i + 1}. ${s.short}</button>`).join('')}</div>
+  <div class="tut">${STEPS.map((s, i) => `<section class="card" id="st${i}"><span class="tag">Langkah ${i + 1} dari ${STEPS.length}</span><h2 style="margin:10px 0 6px">${s.title}</h2><p class="muted" style="margin-bottom:12px">${s.intro}</p>${s.mock()}<ol class="steps">${s.pins.map((t, j) => `<li><i>${j + 1}</i><span>${t}</span></li>`).join('')}</ol></section>`).join('')}</div>
+  <h2>Masalah umum</h2><div class="tut">${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
+  <div class="row" style="margin-top:20px"><button class="btn primary" id="dn">Mulai pakai</button></div>`;
+  el.querySelectorAll('.toc .chip').forEach(b => b.onclick = () => { const t = el.querySelector('#st' + b.dataset.i); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  el.querySelector('#dn').onclick = () => go('home');
+}
+
+return { render };
+})();
+
+const APP_VERSION = '1.2.1';
+const ROUTES = { home, minecraft, moodify, library, settings, tutorial };
+const NAV = [['home', 'Home', 'home'], ['minecraft', 'Minecraft', 'cube'], ['moodify', 'Moodify', 'music'], ['library', 'Library', 'lib'], ['settings', 'Settings', 'gear']];
+const view = document.getElementById('view'), nav = document.getElementById('nav');
+
+function go(route) { if (location.hash !== '#' + route) location.hash = route; else render(); }
+function toast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+async function applyTheme(mode) {
+  document.documentElement.dataset.theme = mode;
+  document.querySelector('meta[name=theme-color]').content = mode === 'light' ? '#F4F5FC' : '#0A0E1A';
+  await setSetting('theme', mode);
+}
+
+async function render() {
+  const route = ROUTES[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
+  nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.r === route));
+  if (view._cleanup) view._cleanup();
+  view.innerHTML = '<p class="muted">Memuat…</p>';
+  try { view.innerHTML = ''; await ROUTES[route].render(view); view.scrollTop = 0; }
+  catch (e) { console.error(e); view.innerHTML = '<div class="empty">Halaman gagal dimuat. Tutup lalu buka kembali aplikasi.</div>'; }
+}
+
+nav.innerHTML = NAV.map(([r, l, i]) => `<button data-r="${r}" aria-label="${l}">${I[i]}<span>${l}</span></button>`).join('');
+nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.r); });
+addEventListener('hashchange', render);
+
+async function finishSpotify(search) {
+  const r = await spotify.handleCallback(search); if (!r) return false;
+  await setSetting('moodTab', 'sp'); toast(r.ok ? 'Spotify terhubung' : r.err); return true;
+}
+(async () => {
+  try { document.documentElement.dataset.theme = await getSetting('theme', 'dark'); } catch (e) { console.error(e); }
+  try {
+    if (await finishSpotify(location.search)) history.replaceState(null, '', location.pathname + '#moodify');
+  } catch (e) { console.error(e); }
+  const Cp = window.Capacitor, A = Cp && ((Cp.Plugins && Cp.Plugins.App) || (Cp.registerPlugin && Cp.registerPlugin('App')));
+  if (A && A.addListener) A.addListener('appUrlOpen', async ev => {
+    try { const q = ev.url.includes('?') ? '?' + ev.url.split('?')[1].split('#')[0] : ''; if (await finishSpotify(q)) go('moodify'); } catch (e) { console.error(e); }
+  });
+  if (A && A.getLaunchUrl) {
+    try { const l = await A.getLaunchUrl(); if (l && l.url && l.url.includes('?') && await finishSpotify('?' + l.url.split('?')[1].split('#')[0])) history.replaceState(null, '', location.pathname + '#moodify'); } catch (e) { console.error(e); }
+  }
+  addEventListener('offline', () => toast('Kamu offline. Semua fitur jalan kecuali Spotify.'));
+  addEventListener('online', () => toast('Kembali online'));
+  render();
+})();
+
+</script>
+</body>
+</html>
